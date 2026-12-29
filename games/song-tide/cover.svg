@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="seaBg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="55%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+    <linearGradient id="sunGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#seaBg)"/>
+  <!-- Sunbeams -->
+  <path d="M120 0h120L180 400H60Z" fill="url(#sunGlow)"/>
+  <path d="M360 0h150L440 400H300Z" fill="url(#sunGlow)"/>
+  <!-- Subtle musical staff currents -->
+  <g stroke="#bae6fd" stroke-opacity="0.22" stroke-width="2">
+    <path d="M0 140Q160 120 320 140T640 140"/>
+    <path d="M0 175Q160 155 320 175T640 175"/>
+    <path d="M0 210Q160 190 320 210T640 210"/>
+    <path d="M0 245Q160 225 320 245T640 245"/>
+    <path d="M0 280Q160 260 320 280T640 280"/>
+  </g>
+  <!-- Sonic wave arcs -->
+  <path d="M294 176a52 52 0 0 1 0 68" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M318 158a78 78 0 0 1 0 104" stroke="#67e8f9" stroke-width="4" stroke-linecap="round" stroke-opacity="0.8"/>
+  <!-- Pip the Singing Whale -->
+  <ellipse cx="195" cy="212" rx="76" ry="50" fill="#38bdf8" stroke="#082f49" stroke-width="4.5"/>
+  <path d="M124 212L86 182c-8 20-8 40 0 60Z" fill="#0ea5e9" stroke="#082f49" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M148 232c22 24 72 24 102 6" fill="#e0f2fe"/>
+  <circle cx="232" cy="200" r="6" fill="#082f49"/>
+  <circle cx="230" cy="198" r="2.2" fill="#ffffff"/>
+  <circle cx="222" cy="216" r="8" fill="#fb7185" fill-opacity="0.6"/>
+  <path d="M244 216c10 0 18-6 22-14" stroke="#082f49" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Musical spout -->
+  <text x="190" y="138" fill="#fef08a" font-size="30" font-weight="900">♪</text>
+  <text x="218" y="120" fill="#e0f2fe" font-size="24" font-weight="900">♫</text>
+  <!-- Sunny & Spooky Mood Pearls -->
+  <circle cx="430" cy="176" r="30" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>
+  <text x="430" y="185" text-anchor="middle" fill="#451a03" font-size="26" font-weight="900">☀</text>
+  <circle cx="520" cy="242" r="28" fill="#a78bfa" stroke="#3b0764" stroke-width="4"/>
+  <text x="520" y="251" text-anchor="middle" fill="#fef3c7" font-size="24" font-weight="900">☾</text>
+  <!-- Sandy reef floor -->
+  <path d="M0 340Q160 315 320 342T640 336V400H0Z" fill="#fde68a"/>
+  <!-- Coral accents -->
+  <circle cx="88" cy="340" r="22" fill="#fb7185"/>
+  <circle cx="114" cy="346" r="16" fill="#f43f5e"/>
+  <circle cx="560" cy="336" r="20" fill="#34d399"/>
+  <!-- Title -->
+  <text x="36" y="54" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="32" font-weight="900" letter-spacing="-0.5">Song Tide</text>
+  <text x="38" y="76" fill="#bae6fd" font-family="ui-monospace,monospace" font-size="12" font-weight="700">WHISPER • SING • PITCH • MOOD</text>
+  <rect x="466" y="26" width="138" height="30" rx="15" fill="#fef08a" stroke="#78350f" stroke-width="2"/>
+  <text x="535" y="46" text-anchor="middle" fill="#451a03" font-family="system-ui,sans-serif" font-size="12" font-weight="800">3 CHAPTERS • 13</text>
+</svg>

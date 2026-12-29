@@ -28,6 +28,27 @@
       "author": "GamePad Studio"
     },
     {
+      "id": "song-tide",
+      "title": "Song Tide",
+      "tagline": "Swim a singing whale through 3 reef chapters: Whisper vs. Loud, Pitch & Sunny/Spooky Moods.",
+      "description": "Guide Pip the singing whale across 13 bite-sized underwater stages! Chapter 1 explores Whisper (p), Loud (f), quick taps & smooth holds; Chapter 2 glides up and down musical pitch rings (with optional 5-line Staff guide); Chapter 3 flips the whole ocean between Sunny (Major) and Spooky (Minor) moods—zero quizzes, zero MP3s, fully playable muted.",
+      "category": "Music",
+      "tags": ["music", "pitch", "dynamics", "touch-ready"],
+      "entry": "./games/song-tide/index.html",
+      "thumbnail": "./games/song-tide/cover.svg",
+      "controls": [
+        "Mouse / Touch drag Y or ↑/↓ / W/S — Swim higher or lower pitch",
+        "Z / Shift / J or Whisper button — Soft voice (p) past sleepy octopuses",
+        "Space / X / K or Sing Loud button — Strong voice (f) to crack rocks",
+        "R — Retry stage · M — Toggle audio (full visual cues stay active)"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
       "id": "beatbox-barn",
       "title": "Beatbox Barn",
       "tagline": "Synthesized animal beatbox choir with Copy-Cat Show, 2P Duet, and 16-step Jam Studio.",
