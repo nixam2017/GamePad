@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="wallBg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef3c7"/>
+      <stop offset="55%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="200" y1="60" x2="440" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="woodRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#wallBg)"/>
+  <!-- Warm workshop sunbeams -->
+  <path d="M90 0L270 0L140 400L0 400Z" fill="#ffffff" fill-opacity="0.22"/>
+  <path d="M400 0L560 0L430 400L280 400Z" fill="#ffffff" fill-opacity="0.16"/>
+  <!-- Jar shadow -->
+  <ellipse cx="320" cy="368" rx="126" ry="14" fill="#92400e" fill-opacity="0.18"/>
+  <!-- Jar body -->
+  <rect x="206" y="88" width="228" height="274" rx="34" fill="url(#glassGrad)" stroke="#78350f" stroke-width="5"/>
+  <!-- Wooden lid collar -->
+  <rect x="220" y="72" width="200" height="24" rx="10" fill="url(#woodRim)" stroke="#451a03" stroke-width="3"/>
+  <!-- Acrylic tinker ledge inside jar -->
+  <rect x="224" y="218" width="160" height="14" rx="7" transform="rotate(6 304 225)" fill="#bae6fd" fill-opacity="0.88" stroke="#0284c7" stroke-width="3"/>
+  <!-- Star-Bolt -->
+  <circle cx="238" cy="218" r="11" fill="#f43f5e" stroke="#451a03" stroke-width="2.5"/>
+  <path d="M238 212l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fef3c7"/>
+  <!-- Critter Orbs on bottom -->
+  <circle cx="268" cy="322" r="34" fill="#f59e0b" stroke="#451a03" stroke-width="3.5"/>
+  <circle cx="257" cy="316" r="3.5" fill="#451a03"/>
+  <circle cx="279" cy="316" r="3.5" fill="#451a03"/>
+  <path d="M261 328q7 7 14 0" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="348" cy="312" r="44" fill="#8b5cf6" stroke="#451a03" stroke-width="3.5"/>
+  <circle cx="334" cy="306" r="4" fill="#451a03"/>
+  <circle cx="362" cy="306" r="4" fill="#451a03"/>
+  <path d="M339 321q9 8 18 0" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Critter Orbs sitting on ledge -->
+  <circle cx="312" cy="196" r="24" fill="#10b981" stroke="#451a03" stroke-width="3"/>
+  <circle cx="304" cy="193" r="2.8" fill="#451a03"/>
+  <circle cx="320" cy="193" r="2.8" fill="#451a03"/>
+  <path d="M307 202q5 5 10 0" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Dropping Pip Berry -->
+  <path d="M320 96v34" stroke="#92400e" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <circle cx="320" cy="140" r="20" fill="#f43f5e" stroke="#451a03" stroke-width="3"/>
+  <circle cx="313" cy="137" r="2.5" fill="#451a03"/>
+  <circle cx="327" cy="137" r="2.5" fill="#451a03"/>
+  <path d="M316 146q4 4 8 0" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Sparkles -->
+  <path d="M138 148l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#f59e0b"/>
+  <path d="M506 184l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#f43f5e"/>
+  <path d="M492 276l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#10b981"/>
+  <!-- Title -->
+  <text x="38" y="54" fill="#451a03" font-family="system-ui,sans-serif" font-size="30" font-weight="900" letter-spacing="-0.5">SnapJar</text>
+  <text x="40" y="76" fill="#92400e" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.5">MERGE • UNBOLT • CASCADE</text>
+  <!-- Badge -->
+  <rect x="498" y="28" width="108" height="30" rx="15" fill="#10b981" stroke="#064e3b" stroke-width="2"/>
+  <text x="552" y="48" text-anchor="middle" fill="#ecfdf5" font-family="system-ui,sans-serif" font-size="12" font-weight="800">ZERO ADS</text>
+</svg>

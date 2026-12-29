@@ -1,0 +1,138 @@
+{
+  "portal": {
+    "title": "GamePad",
+    "tagline": "Curated static HTML5 arcade built for instant play on GitHub Pages."
+  },
+  "games": [
+    {
+      "id": "snap-jar",
+      "title": "SnapJar",
+      "tagline": "Drop bouncy critter-orbs, pop Star-Bolts, and trigger huge shelf-drop merge cascades.",
+      "description": "Aim and drop expressive squishy orbs onto pinned acrylic shelves inside a sunlit tinker jar. Merge matching buddies to spin Star-Bolts loose, unleash avalanche chain reactions, and beat 16 Blueprint Jars or Endless Fizz—with fair shuffled drops, Swap Pocket, Undo, and zero ads.",
+      "category": "Puzzle",
+      "tags": ["puzzle", "physics", "merge", "touch-ready"],
+      "entry": "./games/snap-jar/index.html",
+      "thumbnail": "./games/snap-jar/cover.svg",
+      "controls": [
+        "Mouse / Touch drag or A/D / Left/Right — Aim dropper (with match preview)",
+        "Click / Release or Space / Down — Drop orb",
+        "C — Swap orb with holding pocket",
+        "Z — Undo last drop · B — Gentle jar bump",
+        "Tap a Star-Bolt when Wrench Meter is full to unscrew it",
+        "R — Instant restart · P — Pause · M — Mute sound"
+      ],
+      "aspectRatio": "4:3",
+      "players": "1 Player",
+      "featured": true,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "beatbox-barn",
+      "title": "Beatbox Barn",
+      "tagline": "Synthesized animal beatbox choir with Copy-Cat Show, 2P Duet, and 16-step Jam Studio.",
+      "description": "Jam on a bright retro concert stage with Bass Frog, Clap Chick, Snare Cat, and Synth Duck! Play Copy-Cat Show solo, battle in 2-player Pass-the-Mic Duet, or compose funky grooves in the 16-step Jam Studio with shareable #beat= link codes—zero MP3s and 100% playable even when muted.",
+      "category": "Music",
+      "tags": ["music", "rhythm", "audio", "co-op"],
+      "entry": "./games/beatbox-barn/index.html",
+      "thumbnail": "./games/beatbox-barn/cover.svg",
+      "controls": [
+        "A / S / D / F or 1–4 — Play Bass Frog, Clap Chick, Snare Cat, Synth Duck",
+        "Click / Tap critters or floor pads directly on touch devices",
+        "Gamepad face buttons A / X / Y / B — Play choir beats",
+        "Space — Play / Stop in Jam Studio",
+        "M — Toggle synth sound (full visual beat cues stay active)"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1–2 Players",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "sprout-lab",
+      "title": "SproutLab",
+      "tagline": "Mix living pixel elements, fulfill cozy critter orders, and fill your 30-badge Sticker Book.",
+      "description": "Experiment inside a silky 60 FPS falling-sand terrarium built just for curious minds! Paint 24 tidy brushes—from Water, Lava, and Fizz to Bees, Frogs, and Popcorn Seeds—to uncover 16 secret creations and 30 offline discovery stickers. Includes 10-step Undo, touch-offset painting, 4 starter dioramas, and shareable link codes.",
+      "category": "Sandbox",
+      "tags": ["sandbox", "science", "creative", "touch-ready"],
+      "entry": "./games/sprout-lab/index.html",
+      "thumbnail": "./games/sprout-lab/cover.svg",
+      "controls": [
+        "Mouse / Touch drag — Paint active element (auto-offset above finger on touch)",
+        "1–6 — Pick brush · Q/E — Switch tabs (Earth / Flow / Spark / Life / ★)",
+        "[ / ] — Brush size · Z — Undo last stroke (10 steps)",
+        "Space — Pause / Resume reactions · S — Step 1 frame",
+        "G — Open Discovery Sticker Book · R — Reset diorama · M — Mute sound"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "neon-snake",
+      "title": "Neon Pulse Snake",
+      "tagline": "Cyber-grid snake with combo multipliers, turbo speed scaling, and touch D-pad.",
+      "description": "Pilot an energy serpent across a neon grid. Collect pulse nodes to grow and build combo streaks, grab rare gold cores for bonus points, and survive accelerating speeds.",
+      "category": "Arcade",
+      "tags": ["arcade", "retro", "reflex", "touch-ready"],
+      "entry": "./games/neon-snake/index.html",
+      "thumbnail": "./games/neon-snake/cover.svg",
+      "controls": [
+        "Arrow Keys or WASD — Steer snake",
+        "Space or P — Pause / Resume",
+        "M — Toggle synth sound effects",
+        "Swipe or tap on-screen D-pad on touch devices"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Starter"
+    },
+    {
+      "id": "brick-breaker",
+      "title": "Prism Breaker",
+      "tagline": "Multi-stage neon brick smasher with power-up capsules and multi-ball mayhem.",
+      "description": "Deflect energy spheres through multi-tier prism fortresses across escalating stages. Catch falling power-up capsules for wide paddles, multi-ball splits, and safety barriers.",
+      "category": "Action",
+      "tags": ["action", "arcade", "physics", "mouse"],
+      "entry": "./games/brick-breaker/index.html",
+      "thumbnail": "./games/brick-breaker/cover.svg",
+      "controls": [
+        "Mouse / Touch drag — Move paddle smoothly",
+        "Left / Right Arrows or A / D — Keyboard paddle control",
+        "Space — Launch ball / Pause",
+        "M — Toggle synth sound effects"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Starter"
+    },
+    {
+      "id": "astro-2048",
+      "title": "Astro 2048",
+      "tagline": "Cosmic tile-merging strategy puzzle with move undo and endless high-score mode.",
+      "description": "Slide quantum tiles across a 4x4 orbital grid to fuse matching powers of two. Reach the 2048 singularity tile and push further into endless mode while tracking your personal best.",
+      "category": "Puzzle",
+      "tags": ["puzzle", "strategy", "logic", "touch-ready"],
+      "entry": "./games/astro-2048/index.html",
+      "thumbnail": "./games/astro-2048/cover.svg",
+      "controls": [
+        "Arrow Keys or WASD — Slide all tiles",
+        "Z or Undo button — Revert last move",
+        "R — Start a new board",
+        "Swipe in any direction on touch screens"
+      ],
+      "aspectRatio": "4:3",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Starter"
+    }
+  ]
+}

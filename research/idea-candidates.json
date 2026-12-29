@@ -1,0 +1,62 @@
+[
+  {
+    "id": "beatbox-barn",
+    "title": "Beatbox Barn",
+    "category": "Music",
+    "tags": ["music", "rhythm", "audio", "co-op"],
+    "players": "1–2 Players",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["listen", "tap-beat", "repeat-groove", "compose-loop"],
+    "worldSpace": "concert-stage",
+    "tensionType": "rhythm-timing",
+    "inputStyle": "rhythm-pads",
+    "audioRole": "core-gameplay",
+    "palette": "bright-coral-stage",
+    "safety": { "noChat": true, "noAds": true, "noGore": true, "offlineStatic": true, "mutedPlayable": true }
+  },
+  {
+    "id": "clue-bakery",
+    "title": "Clue Bakery",
+    "category": "Mystery",
+    "tags": ["mystery", "deduction", "story", "logic"],
+    "players": "1 Player",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["interrogate", "eliminate", "deduce", "accuse"],
+    "worldSpace": "storybook-parlor",
+    "tensionType": "clue-budget",
+    "inputStyle": "clue-choice",
+    "audioRole": "cue-assist",
+    "palette": "storybook-pastel",
+    "safety": { "noChat": true, "noAds": true, "noGore": true, "offlineStatic": true, "mutedPlayable": true }
+  },
+  {
+    "id": "echo-origami",
+    "title": "Echo Origami",
+    "category": "Craft",
+    "tags": ["craft", "symmetry", "spatial", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "4:3",
+    "primaryVerbs": ["fold", "snip", "unfold", "match-stencil"],
+    "worldSpace": "paper-fold",
+    "tensionType": "precision-cuts",
+    "inputStyle": "fold-cut",
+    "audioRole": "optional-juice",
+    "palette": "warm-paper",
+    "safety": { "noChat": true, "noAds": true, "noGore": true, "offlineStatic": true, "mutedPlayable": true }
+  },
+  {
+    "id": "neon-dash-grid",
+    "title": "Neon Dash Grid (Overlap Control Test)",
+    "category": "Arcade",
+    "tags": ["arcade", "retro", "reflex"],
+    "players": "1 Player",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["steer", "dodge", "collect"],
+    "worldSpace": "discrete-grid",
+    "tensionType": "collision-speed",
+    "inputStyle": "dpad-steer",
+    "audioRole": "optional-juice",
+    "palette": "dark-neon",
+    "safety": { "noChat": true, "noAds": true, "noGore": true, "offlineStatic": true, "mutedPlayable": true }
+  }
+]

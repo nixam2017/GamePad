@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Astro 2048</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud">
+      <div class="title-block">
+        <h1>ASTRO 2048</h1>
+        <p>Fuse orbital powers of two to reach 2048.</p>
+      </div>
+
+      <div class="score-group">
+        <div class="score-box">
+          <span class="label">SCORE</span>
+          <span id="score-val" class="val">0</span>
+        </div>
+        <div class="score-box">
+          <span class="label">BEST</span>
+          <span id="best-val" class="val accent">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="actions-bar">
+      <button id="undo-btn" class="action-btn" type="button" disabled>Undo (Z)</button>
+      <button id="new-btn" class="action-btn primary" type="button">New Board (R)</button>
+    </div>
+
+    <div class="board-stage">
+      <div id="grid-board" class="grid-board" role="grid" aria-label="4 by 4 Astro 2048 board"></div>
+
+      <div id="overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <h2 id="overlay-title">2048 Achieved!</h2>
+          <p id="overlay-sub">Singularity unlocked. Keep going for a higher cosmic score or start fresh.</p>
+          <div class="overlay-btns">
+            <button id="keep-playing-btn" class="action-btn" type="button">Keep Playing</button>
+            <button id="retry-btn" class="action-btn primary" type="button">New Board</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="hint-bar">
+      Use Arrow Keys, WASD, or swipe on touch devices.
+    </footer>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

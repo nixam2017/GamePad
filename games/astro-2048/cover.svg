@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#19163a"/>
+    </linearGradient>
+    <linearGradient id="tile2048" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="95" fill="#818cf8" fill-opacity="0.16"/>
+  <rect x="200" y="76" width="240" height="240" rx="18" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+  <rect x="218" y="94" width="96" height="96" rx="12" fill="#1e293b"/>
+  <rect x="326" y="94" width="96" height="96" rx="12" fill="#38bdf8" fill-opacity="0.24" stroke="#38bdf8" stroke-width="2"/>
+  <text x="374" y="152" text-anchor="middle" fill="#bae6fd" font-family="ui-monospace,monospace" font-size="30" font-weight="800">512</text>
+  <rect x="218" y="202" width="96" height="96" rx="12" fill="#818cf8" fill-opacity="0.26" stroke="#818cf8" stroke-width="2"/>
+  <text x="266" y="260" text-anchor="middle" fill="#e0e7ff" font-family="ui-monospace,monospace" font-size="28" font-weight="800">1024</text>
+  <rect x="326" y="202" width="96" height="96" rx="12" fill="url(#tile2048)"/>
+  <text x="374" y="260" text-anchor="middle" fill="#0b1020" font-family="ui-monospace,monospace" font-size="28" font-weight="900">2048</text>
+  <text x="36" y="54" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="24" font-weight="800" letter-spacing="1">ASTRO 2048</text>
+</svg>

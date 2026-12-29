@@ -1,0 +1,229 @@
+[
+  {
+    "title": "Block Blast!",
+    "sourceUrl": "https://play.google.com/store/apps/details?id=com.block.juggle",
+    "genre": "Block Grid Puzzle",
+    "popularitySignals": [
+      "Hungry Studio reported 70M daily active users (DAU) and 300M monthly active users (MAU) in early 2026 (cited on blockblast.com)",
+      "Ranked #1 most downloaded mobile game globally across multiple 2025-2026 Sensor Tower and AppMagic stretches",
+      "Viral schoolyard and TikTok/YouTube Shorts trend driven by offline playability and combo-clear clips"
+    ],
+    "first10SecondsHook": "Drag three chunky, brightly colored block shapes onto an untimed 8x8 board and snap full rows or columns into instant combo clears.",
+    "coreLoop": "Drag three polyomino pieces onto an 8x8 grid -> clear full rows and columns for combo streaks -> keep open space alive as piece shapes rotate in.",
+    "frictionPoints": [
+      "Aggressive mid-game pop-up ads cause accidental misplaced drops that ruin high-score runs",
+      "Widespread Reddit community suspicion of a rigged 'death algorithm' feeding unplayable pieces near personal bests to force revive ads",
+      "External ad fatigue from repetitive AI-generated bait-and-switch ads"
+    ],
+    "audienceFit": "High for ages 8-10 on core mechanics (zero chat, zero violence, zero reading, untimed spatial logic), but commercial app monetization creates ad and dark-pattern safety risks.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "1:1"
+  },
+  {
+    "title": "Suika Game (Watermelon Game)",
+    "sourceUrl": "https://suikagame.jp/",
+    "genre": "Physics Drop-and-Merge Puzzle",
+    "popularitySignals": [
+      "Global viral streaming and VTuber phenomenon across Switch, mobile, and HTML5 web-clone wave continuing through 2025-2026",
+      "Originating formula popularized by Aladdin X and web predecessor Synthetic Watermelon, driving massive 'oddly satisfying' short-form video reach"
+    ],
+    "first10SecondsHook": "Slide a dropper overhead and release bouncing fruit into a jar; matching pairs instantly fuse into bigger tiers with joyful chain reactions.",
+    "coreLoop": "Aim and drop tiered circular objects into a container -> collide matching tiers to merge upward into larger combos -> prevent the pile from overflowing the top line.",
+    "frictionPoints": [
+      "Jittery, vibrating, or floaty collision physics in low-quality browser clones",
+      "Abrupt and opaque game-over line detection that ends rounds before active merges settle",
+      "Browser clone ecosystem flooded with asset theft, aggressive ad redirects, and missing basics like persistent mute, next-2 preview, or local 2P"
+    ],
+    "audienceFit": "Very high for ages 8-10; adorable visuals, intuitive gravity physics, and funny near-misses with zero violence or chat (when hosted without shady clone ads).",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "4:3"
+  },
+  {
+    "title": "Spectral Horn",
+    "sourceUrl": "https://js13kgames.com/2026/games/spectral-horn",
+    "genre": "Optical Physics Puzzle",
+    "popularitySignals": [
+      "1st Place Overall winner out of a record 317 entries in js13kGames 2026 (theme: Unicorns and Rainbows)",
+      "Featured on GameDev.js and GitHub (ingSlonik/spectral-horn) for real-time analytic light dispersion inside <13 KB zipped HTML5"
+    ],
+    "first10SecondsHook": "Drag a glowing unicorn and twist its crystal horn ring to split white light into crisp rainbow beams across a dark optical bench.",
+    "coreLoop": "Position and rotate the prism horn -> watch real-time refraction, reflection, and dispersion bend rainbow rays -> align exact colors onto target sensors across 17 levels.",
+    "frictionPoints": [
+      "Small game-jam scope (17 handcrafted puzzles) with no endless generator, hints, or open sandbox lab mode",
+      "Precision angle tuning relies on 0.5-degree micro-nudge buttons that can feel fiddly for kids without forgiving sensor radii or gentle snapping",
+      "Limited celebratory reward loop (stars, collectibles, or visual progression)"
+    ],
+    "audienceFit": "Excellent for ages 8-10; whimsical rainbow visuals, zero chat/ads/violence, thumb-offset touch controls, and natural STEM curiosity about light.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Cat Survivors",
+    "sourceUrl": "https://js13kgames.com/2025/games/cat-survivors",
+    "genre": "Bullet-Heaven Roguelite",
+    "popularitySignals": [
+      "2nd Place Overall and Top Gameplay standout out of 197 entries in js13kGames 2025 (theme: Black Cat)",
+      "High jam review scores on js13kGames (~4.55/5 graphics, ~4.45/5 controls and fluidity, ~4.16-4.22/5 audio and theme) packed into 13,215 bytes (github.com/eliasku/cat-survivors)"
+    ],
+    "first10SecondsHook": "Guide a cute pixel cat through incoming swarms while weapons auto-fire, snapping up shiny drops to choose 1-of-3 instant power-up cards.",
+    "coreLoop": "Weave around enemy waves while auto-attacking -> collect drops to trigger random 1-of-3 weapon/stat upgrades -> survive escalating weather and wave rushes.",
+    "frictionPoints": [
+      "Fixed 10-minute run duration can drag for younger players preferring bite-sized 2-4 minute arcade sessions",
+      "Jam-scoped variety lacks themed stages, clear boss telegraphs, or cozy unlockables like hats and companions"
+    ],
+    "audienceFit": "High for ages 8-10 (keep enemies cartoony with confetti pops); zero chat/ads and super intuitive mouse-follow, WASD, and touch joystick controls.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Stickman Hook",
+    "sourceUrl": "https://poki.com/en/g/stickman-hook",
+    "genre": "Grappling-Hook Physics Arcade",
+    "popularitySignals": [
+      "Nearly 6.5 million player upvotes on Poki, ranking among the platform's most successful skill games",
+      "Enduring crossover popularity across Poki browser charts and mobile app stores"
+    ],
+    "first10SecondsHook": "Tap and hold anywhere to fire a grapple rope onto overhead pegs, sling yourself off springy bumpers, and flip across a checkered finish line in seconds.",
+    "coreLoop": "Time grapple latches and releases -> chain pendulum swings and bumper bounces -> clear short horizontal courses to unlock skins.",
+    "frictionPoints": [
+      "Heavy ad breaks interrupt ultra-short 3-10 second stages, pushing players toward paid 'Remove Ads' IAPs",
+      "Flat difficulty curve; Reddit players past level 200 complain mechanics never evolve beyond level 1"
+    ],
+    "audienceFit": "High for ages 8-10; playful cartoon physics, zero gore/chat, and accessible one-button/one-tap controls (aside from ad interruptions on commercial versions).",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Level Devil",
+    "sourceUrl": "https://poki.com/en/g/level-devil",
+    "genre": "Trick / Troll Micro-Platformer",
+    "popularitySignals": [
+      "Over 3 million player upvotes and a 4.4-star rating on Poki",
+      "Major 2024-2026 viral sensation on TikTok and YouTube Shorts driven by surprise trap reactions"
+    ],
+    "first10SecondsHook": "Run toward a plain-looking exit door and gasp/laugh as the floor suddenly collapses or spikes lunge out before respawning instantly.",
+    "coreLoop": "Attempt a minimalist trap room -> learn the comedic surprise twist on failure -> replay instantaneously using memory and timing to beat the door.",
+    "frictionPoints": [
+      "Extreme rage-game frustration from blind 'gotcha' deaths impossible to dodge without dying first",
+      "Frequent interstitial ads every few deaths on mobile/ported editions ruin fast-retry flow",
+      "Short overall campaign length once the finite trick set is memorized"
+    ],
+    "audienceFit": "Medium-High for ages 8-10; zero gore/chat and hilarious premise, though younger kids benefit from subtle visual tells and goofy sounds so failures feel cheeky rather than unfair.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Fireboy and Watergirl: The Forest Temple",
+    "sourceUrl": "https://www.coolmathgames.com/0-fireboy-and-watergirl-in-the-forest-temple",
+    "genre": "Co-Op Puzzle Platformer",
+    "popularitySignals": [
+      "Evergreen top-picked classic on Coolmath Games still dominating school lab and browser favorites in 2025-2026",
+      "Widely celebrated across review sites as the gold standard for shared-keyboard browser couch co-op"
+    ],
+    "first10SecondsHook": "Guide a fiery boy and watery girl across glowing matching gems where red pools hurt Blue, blue pools hurt Red, and teamwork levers lift platforms.",
+    "coreLoop": "Navigate opposite-element hazards -> operate interdependent switches and blocks -> collect gems and bring both characters to matching exit doors.",
+    "frictionPoints": [
+      "Clunky mobile touchscreen controls; virtual buttons lag and fingers block the screen, making single-phone co-op cramped",
+      "Wonky ramp/slope physics cause frustrating slips late in long levels",
+      "One player's mistake triggers full-level restarts and backtracking; mobile ports add banner ads"
+    ],
+    "audienceFit": "Excellent for ages 8-10; builds teamwork and spatial thinking with zero chat/violence and great sibling shared-keyboard play.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "4:3"
+  },
+  {
+    "title": "Screw Out: Bolts and Nuts",
+    "sourceUrl": "https://www.crazygames.com/game/screw-out",
+    "genre": "Color-Sorting Logic Puzzle",
+    "popularitySignals": [
+      "Top-charting puzzle game on CrazyGames representing the booming 2025-2026 sorting/triple-match/unscrewing casual wave",
+      "Strong viral visibility across mobile puzzle charts and video ads showcasing tactile unscrewing physics"
+    ],
+    "first10SecondsHook": "Click a colorful bolt fastening layered boards—it unscrews cleanly, the panel tumbles free, and bolts sort into matching top trays.",
+    "coreLoop": "Unscrew exposed colored bolts to drop obstructing plates -> park extra colors in limited holding slots -> clear all matching color boxes without jamming the tray.",
+    "frictionPoints": [
+      "'Ad hell' after early onboarding levels with unskippable ads between stages",
+      "Critically limited tray slots create artificially rigged puzzles designed to force rewarded-ad watches or booster purchases",
+      "Paid 'Remove Ads' options often keep rewarded-slot ads; rage-bait ads misrepresent actual levels"
+    ],
+    "audienceFit": "High for ages 8-10 on core puzzle mechanics (calm, tactile, zero chat/violence; add shape icons for colorblind accessibility), but commercial versions rely heavily on manipulative monetization.",
+    "staticPortabilityScore": 5,
+    "recommendedAspectRatio": "4:3"
+  },
+  {
+    "title": "Monkey Mart",
+    "sourceUrl": "https://poki.com/en/g/monkey-mart",
+    "genre": "Cute Idle Management",
+    "popularitySignals": [
+      "Over 3 million player upvotes on Poki and consistently listed among Poki's top idle/management titles (~4.6/5 category rating)",
+      "Popular YouTube/kid-gameplay hit praised for charming animal supermarket presentation"
+    ],
+    "first10SecondsHook": "Steer a smiling monkey past banana trees, shelves, and a register—simply standing in glowing zones automatically harvests, stocks, and rings up cash.",
+    "coreLoop": "Harvest crops and stock shelves -> collect coins from happy animal shoppers -> unlock new aisles and hire helper monkeys to expand the market.",
+    "frictionPoints": [
+      "Mid-to-late game becomes a repetitive fetch-chore grind before automation kicks in",
+      "Hired monkey staff AI feels sluggish and inefficient, forcing constant player micromanagement",
+      "Optional bonus-ad prompts interrupt flow on web (and heavier interstitials appear on mobile ports); shallow endgame after unlocking aisles"
+    ],
+    "audienceFit": "Excellent for ages 8-10; wholesome, cozy, zero chat/violence, and super approachable directional-only controls.",
+    "staticPortabilityScore": 4,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Drive Mad",
+    "sourceUrl": "https://poki.com/en/g/drive-mad",
+    "genre": "Physics Vehicle Balance Puzzle",
+    "popularitySignals": [
+      "Over 2.5 million player upvotes and a 4.3/5 rating on Poki",
+      "Flagship Fancade hit regularly featured in 2025-2026 kid and school browser game roundups"
+    ],
+    "first10SecondsHook": "Use just forward and reverse to balance a chunky toy-like truck over a wobbly bridge—flipping sends blocks tumbling comically with instant retry.",
+    "coreLoop": "Feather gas and brake to control tilt and momentum -> clear 10-20 second hazard bridges and jumps -> unlock increasingly goofy vehicles.",
+    "frictionPoints": [
+      "Sudden late-game difficulty spikes and pixel-finicky collisions causing repeated crashes at the exact same spot",
+      "Browser focus loss where arrow keys scroll the webpage and ad-script micro-stutters hurt timing",
+      "Touch buttons lack the snap feel of desktop keyboard taps"
+    ],
+    "audienceFit": "Excellent for ages 8-10; goofy slapstick crashes with zero gore/chat, instant retry, and hands-on intuition for weight and balance.",
+    "staticPortabilityScore": 4,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "Sandboxels",
+    "sourceUrl": "https://neal.fun/sandboxels/",
+    "genre": "Falling-Sand Chemistry Sandbox",
+    "popularitySignals": [
+      "Featured viral sandbox game on Neal.fun (originally created by R74n) with active r/Sandboxels community and Steam expansion",
+      "Sustained 2025-2026 cult favorite among science-curious kids and educators as a browser falling-sand simulator"
+    ],
+    "first10SecondsHook": "Paint sand, water, seeds, or fire onto a dark canvas and instantly watch liquid put out flames into steam while piles settle pixel by pixel.",
+    "coreLoop": "Choose interactive elements and draw onto the cellular grid -> trigger emergent physics and chemical reactions -> experiment, build, or reset to test new combos.",
+    "frictionPoints": [
+      "Mobile 'fat-finger' drawing obscures thin lines and cramped toolbar menus cause mis-taps",
+      "Menu fatigue digging through 500+ elements inside nested categories",
+      "Heavy chain reactions and explosions freeze or drop frames in browser tabs; UI overhauls and cache bloat frustrate players"
+    ],
+    "audienceFit": "Very high for ages 8-10 (curate out harsher/toxic chemicals for younger kids); zero chat, sparks STEM curiosity, and benefits from optional guided discovery cards.",
+    "staticPortabilityScore": 4,
+    "recommendedAspectRatio": "16:10"
+  },
+  {
+    "title": "PolyTrack",
+    "sourceUrl": "https://kodub.itch.io/polytrack",
+    "genre": "Track-Builder Time-Trial Racer",
+    "popularitySignals": [
+      "~4.7/5 star rating on itch.io and breakout 2024-2026 viral racer across Poki, CrazyGames, and school Chromebook circles",
+      "High social-media loop fueled by kids sharing custom TrackMania-style track codes on TikTok and YouTube Shorts"
+    ],
+    "first10SecondsHook": "Rocket through a neon-clean loop chasing a translucent ghost car, hit R for zero-delay restarts, or flip straight into building your own stunt track.",
+    "coreLoop": "Race short stunt courses against ghost/medal times -> shave milliseconds by mastering drift momentum -> build and share custom track codes.",
+    "frictionPoints": [
+      "Brutal precision curve quickly frustrates casual players with rapid-fire restarts",
+      "Car physics feel floaty/slippy across corners and terrain surfaces",
+      "Large user-generated tracks built with thousands of 3D blocks drop FPS on budget Chromebooks; awkward mobile touch steering"
+    ],
+    "audienceFit": "High for ages 8-10; creative engineering joy via track editor, zero chat/violence/weapons, and shareable codes without needing live multiplayer.",
+    "staticPortabilityScore": 3,
+    "recommendedAspectRatio": "16:10"
+  }
+]

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SnapJar — Merge, Unbolt &amp; Cascade</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="game-wordmark">SnapJar</span>
+        <div class="mode-switch" role="tablist" aria-label="Game Mode">
+          <button id="mode-endless-btn" class="mode-pill active" type="button" role="tab" aria-selected="true">Endless Fizz</button>
+          <button id="mode-jars-btn" class="mode-pill" type="button" role="tab" aria-selected="false">Blueprint Jars</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="open-levels-btn" class="tb-btn" type="button" title="Choose Blueprint Jar (1-16)">Jars (16)</button>
+        <button id="open-shelf-btn" class="tb-btn" type="button" title="Themes & Sticker Shelf">
+          Shelf <span id="star-pill" class="star-pill">0★</span>
+        </button>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Toggle sound (M)">Sound</button>
+        <button id="pause-btn" class="tb-btn" type="button" title="Pause (P)">Pause</button>
+        <button id="restart-btn" class="tb-btn accent" type="button" title="Instant Restart (R)">Reset</button>
+      </div>
+    </header>
+
+    <div class="canvas-stage">
+      <canvas id="snapjar-canvas" width="800" height="600" aria-label="SnapJar glass puzzle game board"></canvas>
+
+      <!-- Subtle floating bottom action hints on mobile/desktop -->
+      <div class="quick-bar" aria-label="Quick gameplay actions">
+        <button id="swap-btn" class="quick-btn" type="button" title="Swap orb with pocket (C)">Swap <kbd>C</kbd></button>
+        <button id="undo-btn" class="quick-btn" type="button" disabled title="Undo last drop (Z)">Undo <kbd>Z</kbd></button>
+        <button id="bump-btn" class="quick-btn" type="button" title="Gentle jar wobble (B)">Bump <kbd>B</kbd></button>
+      </div>
+
+      <!-- Pause / Result Overlay -->
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="modal-card">
+          <div id="overlay-badge" class="modal-badge">ENDLESS FIZZ</div>
+          <h2 id="overlay-title">Jar Full!</h2>
+          <div id="overlay-stars" class="overlay-stars hidden" aria-label="Stars earned"></div>
+          <p id="overlay-sub">Awesome cascading!</p>
+          <div id="overlay-stats" class="overlay-stats"></div>
+          <div class="modal-actions">
+            <button id="overlay-secondary-btn" class="m-btn ghost hidden" type="button">Jars Menu</button>
+            <button id="overlay-primary-btn" class="m-btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blueprint Jars Level Selector Drawer -->
+      <div id="levels-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="drawer-card">
+          <div class="drawer-head">
+            <div>
+              <h2 id="levels-title">Blueprint Jars (1–16)</h2>
+              <p class="drawer-sub">Pop Star-Bolts and hit each jar's target orb with drops to spare!</p>
+            </div>
+            <button id="close-levels-btn" class="close-x" type="button" aria-label="Close level selector">&times;</button>
+          </div>
+          <div id="levels-grid" class="levels-grid"></div>
+        </div>
+      </div>
+
+      <!-- Themes & Sticker Shelf Drawer -->
+      <div id="shelf-drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="shelf-title">
+        <div class="drawer-card">
+          <div class="drawer-head">
+            <div>
+              <h2 id="shelf-title">Sticker Shelf &amp; Jar Themes</h2>
+              <p class="drawer-sub">Earn Sugar Stars by clearing Blueprint Jars and discovering rare orbs!</p>
+            </div>
+            <button id="close-shelf-btn" class="close-x" type="button" aria-label="Close shelf">&times;</button>
+          </div>
+          <div class="shelf-section">
+            <h3>Workshop Themes</h3>
+            <div id="themes-grid" class="themes-grid"></div>
+          </div>
+          <div class="shelf-section">
+            <h3>Critter-Dough Orbs Discovered</h3>
+            <div id="orbs-grid" class="orbs-grid"></div>
+          </div>
+          <div class="shelf-section">
+            <h3>Badges</h3>
+            <div id="badges-grid" class="badges-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

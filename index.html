@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GamePad — Static HTML5 arcade portal hosted on GitHub Pages.">
+  <meta name="theme-color" content="#090b12">
+  <title>GamePad — Static HTML5 Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./" id="brand-home" class="brand" aria-label="GamePad Home">
+        <img src="./assets/icons/favicon.svg" alt="" class="brand-icon" width="34" height="34">
+        <div class="brand-text">
+          <span class="brand-title" id="portal-title">GamePad</span>
+          <span class="brand-badge">STATIC ARCADE</span>
+        </div>
+      </a>
+
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search games, genres, or tags..."
+          aria-label="Search games"
+          autocomplete="off"
+        >
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <button id="clear-search" class="clear-search hidden" type="button" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div class="header-actions">
+        <button id="random-game-btn" class="btn btn-ghost" type="button" title="Launch a random game">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Surprise Me</span>
+        </button>
+        <button id="open-guide-btn" class="btn btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"></path>
+          </svg>
+          <span>Add Game</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- Browse / Library View -->
+    <section id="browse-view" aria-label="Game Library">
+      <!-- Featured Spotlight -->
+      <section id="featured-banner" class="featured-banner hidden" aria-label="Featured Game"></section>
+
+      <!-- Recently Played Strip -->
+      <section id="recent-section" class="recent-section hidden" aria-label="Recently Played">
+        <div class="section-head">
+          <h2 class="section-heading">Continue Playing</h2>
+          <button id="clear-recent-btn" class="text-link-btn" type="button">Clear history</button>
+        </div>
+        <div id="recent-strip" class="recent-strip"></div>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="toolbar" aria-label="Filter and sort games">
+        <div class="toolbar-left">
+          <div class="view-tabs" role="tablist" aria-label="Collection view">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-collection="all">
+              All Games
+            </button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-collection="favorites">
+              Favorites <span id="fav-count" class="count-pill">0</span>
+            </button>
+          </div>
+          <div id="category-pills" class="category-pills" aria-label="Filter by category"></div>
+        </div>
+
+        <div class="toolbar-right">
+          <span id="results-count" class="results-count" aria-live="polite"></span>
+          <label class="sort-label" for="sort-select">
+            <span class="sr-only">Sort games</span>
+            <select id="sort-select" class="sort-select">
+              <option value="featured">Sort: Featured</option>
+              <option value="title">Sort: Title (A–Z)</option>
+              <option value="newest">Sort: Newest</option>
+              <option value="most-played">Sort: Most Played</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Error / File Protocol Notice -->
+      <div id="error-state" class="notice-card hidden" role="alert"></div>
+
+      <!-- Empty Results State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">🎮</div>
+        <h3 id="empty-title">No matching games found</h3>
+        <p id="empty-subtitle">Try clearing your search or choosing another category.</p>
+        <button id="reset-filters-btn" class="btn btn-primary" type="button">Reset Filters</button>
+      </div>
+
+      <!-- Game Catalog Grid -->
+      <div id="games-grid" class="games-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Embedded Player View -->
+    <section id="player-view" class="player-view hidden" aria-label="Game Player">
+      <div class="player-bar">
+        <div class="player-bar-left">
+          <button id="back-btn" class="btn btn-ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span>Library</span>
+          </button>
+          <div class="player-meta">
+            <h1 id="player-title" class="player-title">Game Title</h1>
+            <div class="player-badges">
+              <span id="player-category" class="badge badge-accent">Arcade</span>
+              <span id="player-players" class="badge">1 Player</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-bar-actions">
+          <button id="player-fav-btn" class="btn btn-ghost" type="button" aria-pressed="false" title="Toggle favorite">
+            <svg class="heart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="btn-label">Favorite</span>
+          </button>
+          <button id="toggle-controls-btn" class="btn btn-ghost" type="button" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 16v-4M12 8h.01" stroke-linecap="round"></path>
+            </svg>
+            <span class="btn-label">Controls</span>
+          </button>
+          <button id="restart-btn" class="btn btn-ghost" type="button" title="Restart game">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="btn-label">Restart</span>
+          </button>
+          <button id="fullscreen-btn" class="btn btn-secondary" type="button" title="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="btn-label">Fullscreen</span>
+          </button>
+          <a id="standalone-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer" title="Open game directly in new tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="sr-only">Open standalone</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Collapsible Game Info & Controls Drawer -->
+      <div id="controls-drawer" class="controls-drawer hidden">
+        <div class="drawer-col">
+          <h3>About</h3>
+          <p id="player-description"></p>
+          <div id="player-tags" class="tag-row"></div>
+        </div>
+        <div class="drawer-col">
+          <h3>Controls</h3>
+          <ul id="player-controls" class="controls-list"></ul>
+        </div>
+      </div>
+
+      <!-- Game Stage -->
+      <div id="stage-container" class="stage-container">
+        <div id="frame-wrapper" class="frame-wrapper ratio-16-10">
+          <div id="frame-loader" class="frame-loader" aria-hidden="true">
+            <div class="spinner"></div>
+            <span>Loading static game bundle...</span>
+          </div>
+          <iframe
+            id="game-frame"
+            class="game-frame"
+            title="Game Viewport"
+            sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
+            allow="fullscreen; gamepad"
+            loading="eager"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span id="footer-tagline">Curated static HTML5 arcade built for instant play on GitHub Pages.</span>
+      </div>
+      <div class="footer-right">
+        <span id="gamepad-status" class="gamepad-pill" title="Connect a USB or Bluetooth controller to navigate the portal">
+          <span class="status-dot"></span>
+          <span id="gamepad-status-text">Controller: Ready</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Add Game Developer Guide Dialog -->
+  <dialog id="add-game-dialog" class="modal-dialog" aria-labelledby="guide-dialog-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="guide-dialog-title">Add a Static Game to GamePad</h2>
+        <button id="close-guide-btn" class="icon-close" type="button" aria-label="Close guide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">
+          GamePad runs with zero build steps. Every game lives in its own folder under <code>games/&lt;slug&gt;/</code> and is registered in <code>data/games.json</code>.
+        </p>
+        <ol class="guide-steps">
+          <li>
+            <strong>Duplicate the starter folder:</strong> Copy <code>games/_template/</code> to <code>games/my-game/</code> and replace <code>index.html</code>, assets, and <code>cover.svg</code>. Use relative asset paths inside your game.
+          </li>
+          <li>
+            <strong>Register it in <code>data/games.json</code>:</strong> Append an entry to the <code>games</code> array:
+          </li>
+        </ol>
+        <div class="code-block-wrap">
+          <pre><code id="sample-json-snippet">{
+  "id": "my-game",
+  "title": "My Static Game",
+  "tagline": "Short one-line hook shown on the arcade card.",
+  "description": "Detailed overview shown inside the Controls drawer.",
+  "category": "Arcade",
+  "tags": ["arcade", "keyboard"],
+  "entry": "./games/my-game/index.html",
+  "thumbnail": "./games/my-game/cover.svg",
+  "controls": ["Arrow Keys — Move", "Space — Action"],
+  "aspectRatio": "16:10",
+  "players": "1 Player",
+  "featured": false,
+  "addedAt": "2026-12-29",
+  "author": "You"
+}</code></pre>
+          <button id="copy-snippet-btn" class="btn btn-secondary btn-sm copy-btn" type="button">Copy JSON</button>
+        </div>
+        <ol class="guide-steps" start="3">
+          <li>
+            <strong>Commit &amp; push to <code>main</code>:</strong> GitHub Pages (or the included GitHub Actions workflow) publishes your new game automatically.
+          </li>
+        </ol>
+      </div>
+    </div>
+  </dialog>
+
+  <script defer src="./assets/js/app.js"></script>
+</body>
+</html>

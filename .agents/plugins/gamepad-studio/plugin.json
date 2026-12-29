@@ -1,0 +1,12 @@
+{
+  "name": "gamepad-studio",
+  "displayName": "GamePad Studio",
+  "version": "1.0.0",
+  "description": "Game trend crawler, magic-sauce game designer, and orthogonality idea validator for discovering popular browser games and crafting non-overlapping static HTML5 originals for GamePad.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Crawl today's top popular web and kids games for ages 8-10 and produce a trend brief",
+    "Analyze the magic sauce behind top trending puzzle and arcade games and pitch 3 upgraded GamePad originals",
+    "Run both agents end-to-end to research a hit genre and design a new playable game for GamePad"
+  ]
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07111e"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="snake" x1="120" y1="250" x2="460" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 80h640M0 160h640M0 240h640M0 320h640M80 0v400M160 0v400M240 0v400M320 0v400M400 0v400M480 0v400M560 0v400"/>
+  </g>
+  <circle cx="480" cy="140" r="44" fill="#34d399" fill-opacity="0.16"/>
+  <circle cx="480" cy="140" r="14" fill="#34d399"/>
+  <circle cx="240" cy="100" r="28" fill="#fbbf24" fill-opacity="0.18"/>
+  <circle cx="240" cy="100" r="10" fill="#fbbf24"/>
+  <path d="M120 280h120v-80h120v-60h64" stroke="url(#snake)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="432" cy="134" r="3" fill="#07111e"/>
+  <circle cx="432" cy="146" r="3" fill="#07111e"/>
+  <text x="36" y="54" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="24" font-weight="800" letter-spacing="1">NEON PULSE SNAKE</text>
+</svg>

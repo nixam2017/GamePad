@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Prism Breaker</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud">
+      <div class="hud-stats">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span id="score-val" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">STAGE</span>
+          <span id="stage-val" class="stat-value accent">1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LIVES</span>
+          <span id="lives-val" class="stat-value pink">3</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <span id="best-val" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="sound-btn" class="hud-btn" type="button" aria-pressed="true">Sound: On</button>
+        <button id="pause-btn" class="hud-btn" type="button">Pause</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <canvas id="breaker-canvas" aria-label="Prism Breaker playfield"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <span class="overlay-tag">PRISM ARCADE</span>
+          <h1 id="overlay-title">Prism Breaker</h1>
+          <p id="overlay-sub">Shatter neon brick matrices across escalating stages. Catch capsules for Wide Paddle, Multi-Ball, and Energy Shield.</p>
+          <button id="start-btn" class="play-btn" type="button">Launch Stage</button>
+          <p class="overlay-hint">Mouse / Touch drag or Arrows / A-D &bull; Space to launch or pause</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

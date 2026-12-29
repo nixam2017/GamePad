@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neon Pulse Snake</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="hud">
+      <div class="hud-stats">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span id="score-val" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <span id="best-val" class="stat-value accent">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">COMBO</span>
+          <span id="combo-val" class="stat-value mint">1x</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="mode-btn" class="hud-btn" type="button" title="Toggle wall collision mode">Walls: Solid</button>
+        <button id="sound-btn" class="hud-btn" type="button" aria-pressed="true">Sound: On</button>
+        <button id="pause-btn" class="hud-btn" type="button">Pause</button>
+      </div>
+    </header>
+
+    <div class="board-wrap">
+      <canvas id="snake-canvas" aria-label="Neon Pulse Snake game board"></canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <span class="overlay-tag">CYBER ARCADE</span>
+          <h1 id="overlay-title">Neon Pulse Snake</h1>
+          <p id="overlay-sub">Collect cyan nodes rapidly to stack combo multipliers. Grab pulsing gold cores before they fade.</p>
+          <div class="overlay-actions">
+            <button id="start-btn" class="play-btn" type="button">Start Game</button>
+          </div>
+          <p class="overlay-hint">Arrows / WASD to steer &bull; Space to pause &bull; Swipe on touch</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="touch-dpad" aria-label="Touch directional pad">
+      <button class="dpad-btn up" data-dir="up" type="button" aria-label="Up">&#9650;</button>
+      <div class="dpad-mid">
+        <button class="dpad-btn left" data-dir="left" type="button" aria-label="Left">&#9664;</button>
+        <button class="dpad-btn down" data-dir="down" type="button" aria-label="Down">&#9660;</button>
+        <button class="dpad-btn right" data-dir="right" type="button" aria-label="Right">&#9654;</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

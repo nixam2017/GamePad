@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SproutLab — Pixel Science Terrarium</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">SproutLab</span>
+        <div class="diorama-btns" aria-label="Starter dioramas">
+          <button class="mini-btn" type="button" data-dio="meadow">Meadow</button>
+          <button class="mini-btn" type="button" data-dio="volcano">Volcano</button>
+          <button class="mini-btn" type="button" data-dio="cavern">Crystal</button>
+          <button class="mini-btn" type="button" data-dio="empty">Empty</button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="stickers-btn" class="tb-btn mint" type="button" title="Discovery Sticker Book (G)">
+          Stickers <span id="sticker-count" class="count-badge">0/30</span>
+        </button>
+        <button id="share-btn" class="tb-btn" type="button" title="Save shelf jars &amp; Share #lab= code">Save / Share</button>
+        <button id="lamp-btn" class="tb-btn" type="button" title="Toggle Day / Dusk Tank Lamp">Lamp: Dusk</button>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Toggle audio (M)">Sound</button>
+        <button id="reset-btn" class="tb-btn" type="button" title="Reset diorama (R)">Reset</button>
+      </div>
+    </header>
+
+    <!-- Rotating Animal Visitor Quest Strip -->
+    <div id="visitor-strip" class="visitor-strip" aria-label="Animal visitor recipe quests"></div>
+
+    <!-- Main Pixel Terrarium Canvas -->
+    <main class="tank-frame">
+      <canvas id="lab-canvas" aria-label="SproutLab pixel terrarium simulation"></canvas>
+      <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Tidy Tool & Brush Dock -->
+    <footer class="dock">
+      <div class="dock-top-row">
+        <div class="tab-row" role="tablist" aria-label="Element categories">
+          <button class="tab-btn active" type="button" role="tab" data-tab="earth">Earth</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="flow">Flow</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="spark">Spark</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="life">Life</button>
+          <button class="tab-btn star-tab" type="button" role="tab" data-tab="secret">★ Found <span id="secret-count">0</span></button>
+        </div>
+
+        <div class="util-row">
+          <div class="size-group" aria-label="Brush size">
+            <button class="util-btn" type="button" data-size="1" title="Small brush ([)">S</button>
+            <button class="util-btn active" type="button" data-size="3" title="Medium brush">M</button>
+            <button class="util-btn" type="button" data-size="6" title="Large brush (])">L</button>
+          </div>
+          <button id="eraser-btn" class="util-btn" type="button" title="Eraser">Erase</button>
+          <button id="undo-btn" class="util-btn" type="button" disabled title="Undo last stroke (Z)">Undo</button>
+          <button id="pause-btn" class="util-btn" type="button" title="Pause simulation (Space)">Pause</button>
+          <button id="step-btn" class="util-btn" type="button" title="Step 1 frame while paused (S)">Step</button>
+          <button id="toys-btn" class="util-btn toy-toggle" type="button" title="Unlockable Brush Toys">Toys</button>
+        </div>
+      </div>
+
+      <div id="brushes-row" class="brushes-row" aria-label="Element brushes"></div>
+      <div id="toys-row" class="toys-row hidden" aria-label="Unlockable brush toys"></div>
+    </footer>
+
+    <!-- Sticker Book Modal -->
+    <div id="stickers-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stickers-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="stickers-title">Discovery Sticker Book (0/30)</h2>
+            <p class="modal-sub">16 secret elements unlock right into your ★ Found tab, plus 14 combo phenomenon stickers!</p>
+          </div>
+          <button id="close-stickers-btn" class="close-x" type="button" aria-label="Close Sticker Book">&times;</button>
+        </div>
+        <div class="book-section">
+          <h3>Secret Elements (16)</h3>
+          <div id="secret-stickers-grid" class="stickers-grid"></div>
+        </div>
+        <div class="book-section">
+          <h3>Phenomenon Stickers (14)</h3>
+          <div id="phenom-stickers-grid" class="stickers-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save / Share Diorama Modal -->
+    <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <div class="modal-card narrow">
+        <div class="modal-head">
+          <div>
+            <h2 id="share-title">Save Shelf Jars &amp; Share Codes</h2>
+            <p class="modal-sub">Zero-server RLE snapshots saved locally or shared via compact link codes!</p>
+          </div>
+          <button id="close-share-btn" class="close-x" type="button" aria-label="Close Share dialog">&times;</button>
+        </div>
+        <div id="shelf-slots" class="shelf-slots"></div>
+        <div class="share-code-box">
+          <label for="share-code-input">Share Code (copy or paste a friend's code):</label>
+          <textarea id="share-code-input" rows="3" placeholder="Click Generate Code or paste a #lab=... code here"></textarea>
+          <div class="share-actions">
+            <button id="gen-code-btn" class="tb-btn mint" type="button">Generate Code</button>
+            <button id="copy-code-btn" class="tb-btn" type="button">Copy Link</button>
+            <button id="load-code-btn" class="tb-btn" type="button">Load Code</button>
+          </div>
+          <p id="share-feedback" class="share-feedback"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="stageWall" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff1f2"/>
+      <stop offset="55%" stop-color="#ffe4e6"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#stageWall)"/>
+  <!-- Stage spotlight cones -->
+  <path d="M128 0L74 330H184Z" fill="#10b981" fill-opacity="0.18"/>
+  <path d="M256 0L202 330H312Z" fill="#fbbf24" fill-opacity="0.22"/>
+  <path d="M384 0L330 330H440Z" fill="#fb7185" fill-opacity="0.18"/>
+  <path d="M512 0L458 330H568Z" fill="#38bdf8" fill-opacity="0.2"/>
+  <!-- Curtains -->
+  <path d="M0 0h78c-20 80-8 160-36 270L0 330Z" fill="url(#curtain)"/>
+  <path d="M640 0h-78c20 80 8 160 36 270l42 60Z" fill="url(#curtain)"/>
+  <!-- Stage floor -->
+  <rect y="308" width="640" height="92" fill="#0f766e"/>
+  <rect y="308" width="640" height="10" fill="#fbbf24"/>
+  <!-- 4 Choir Critters -->
+  <!-- Bass Frog -->
+  <circle cx="132" cy="264" r="40" fill="#10b981" stroke="#064e3b" stroke-width="4"/>
+  <circle cx="114" cy="228" r="14" fill="#10b981" stroke="#064e3b" stroke-width="3.5"/>
+  <circle cx="150" cy="228" r="14" fill="#10b981" stroke="#064e3b" stroke-width="3.5"/>
+  <circle cx="114" cy="228" r="5" fill="#064e3b"/>
+  <circle cx="150" cy="228" r="5" fill="#064e3b"/>
+  <path d="M114 268q18 16 36 0" stroke="#064e3b" stroke-width="4" stroke-linecap="round"/>
+  <!-- Clap Chick -->
+  <circle cx="258" cy="256" r="38" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>
+  <polygon points="258,252 246,266 270,266" fill="#f97316" stroke="#78350f" stroke-width="2.5"/>
+  <circle cx="244" cy="244" r="4.5" fill="#78350f"/>
+  <circle cx="272" cy="244" r="4.5" fill="#78350f"/>
+  <!-- Snare Cat -->
+  <polygon points="354,238 362,202 384,228" fill="#fb7185" stroke="#881337" stroke-width="3.5"/>
+  <polygon points="414,238 406,202 384,228" fill="#fb7185" stroke="#881337" stroke-width="3.5"/>
+  <circle cx="384" cy="264" r="39" fill="#fb7185" stroke="#881337" stroke-width="4"/>
+  <circle cx="370" cy="256" r="4.5" fill="#881337"/>
+  <circle cx="398" cy="256" r="4.5" fill="#881337"/>
+  <path d="M372 272q12 10 24 0" stroke="#881337" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Synth Duck -->
+  <circle cx="510" cy="262" r="40" fill="#38bdf8" stroke="#0c4a6e" stroke-width="4"/>
+  <ellipse cx="510" cy="272" rx="18" ry="10" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
+  <circle cx="496" cy="250" r="4.5" fill="#0c4a6e"/>
+  <circle cx="524" cy="250" r="4.5" fill="#0c4a6e"/>
+  <!-- Music notes -->
+  <text x="190" y="160" fill="#e11d48" font-size="34" font-weight="900">&#9835;</text>
+  <text x="434" y="148" fill="#0284c7" font-size="38" font-weight="900">&#9834;</text>
+  <!-- Floor Beat Rings -->
+  <rect x="86" y="330" width="92" height="36" rx="12" fill="#10b981" stroke="#ecfdf5" stroke-width="2.5"/>
+  <rect x="212" y="330" width="92" height="36" rx="12" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.5"/>
+  <rect x="338" y="330" width="92" height="36" rx="12" fill="#fb7185" stroke="#fff1f2" stroke-width="2.5"/>
+  <rect x="464" y="330" width="92" height="36" rx="12" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.5"/>
+  <text x="132" y="354" text-anchor="middle" fill="#022c22" font-family="ui-monospace,monospace" font-size="16" font-weight="900">A • ●</text>
+  <text x="258" y="354" text-anchor="middle" fill="#451a03" font-family="ui-monospace,monospace" font-size="16" font-weight="900">S • ▲</text>
+  <text x="384" y="354" text-anchor="middle" fill="#4c0519" font-family="ui-monospace,monospace" font-size="16" font-weight="900">D • ■</text>
+  <text x="510" y="354" text-anchor="middle" fill="#082f49" font-family="ui-monospace,monospace" font-size="16" font-weight="900">F • ★</text>
+  <!-- Marquee header -->
+  <rect x="132" y="20" width="376" height="58" rx="22" fill="#881337" stroke="#fbbf24" stroke-width="4"/>
+  <text x="320" y="54" text-anchor="middle" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="28" font-weight="900" letter-spacing="0.5">Beatbox Barn</text>
+  <text x="320" y="70" text-anchor="middle" fill="#fde68a" font-family="ui-monospace,monospace" font-size="10" font-weight="700" letter-spacing="1.5">CHOIR • DUET • 16-STEP STUDIO</text>
+</svg>
