@@ -3,94 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Song Tide — Whisper, Sing, Pitch &amp; Mood</title>
+  <title>Song Tide — Sing, Pop, Glide &amp; Mood</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div class="shell">
+    <!-- Clean single-row topbar (strictly <= 3 right-side controls) -->
     <header class="topbar">
       <div class="brand-cluster">
         <span class="wordmark">Song Tide</span>
-        <span id="chapter-pill" class="chapter-pill">CH 1 • Quiet Caves</span>
+        <div class="mode-tabs" role="tablist" aria-label="Game Mode">
+          <button id="mode-wave-btn" class="mode-btn active" type="button" role="tab" aria-selected="true">Wave Run</button>
+          <button id="mode-studio-btn" class="mode-btn" type="button" role="tab" aria-selected="false">Ribbon Studio</button>
+        </div>
       </div>
 
       <div class="top-actions">
-        <button id="map-btn" class="tb-btn" type="button">Stages (13)</button>
-        <button id="badges-btn" class="tb-btn mint" type="button">
-          Badges <span id="badge-count" class="count-pill">0/8</span>
+        <button id="tide-btn" class="tb-btn tide-sun" type="button" title="Flip Sunny / Spooky mood (T)">☀ Sunny</button>
+        <button id="songs-btn" class="tb-btn" type="button" title="Songs, Hats &amp; Discovery Cards">
+          Songs <span id="star-pill" class="star-pill">0/18★</span>
         </button>
-        <button id="staff-btn" class="tb-btn" type="button" aria-pressed="false" title="Toggle subtle 5-line musical staff guide">Staff: Off</button>
-        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Toggle audio (M)">Sound: On</button>
-        <button id="retry-btn" class="tb-btn gold" type="button" title="Restart stage (R)">Retry</button>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Toggle audio (M)">Sound</button>
       </div>
     </header>
 
+    <!-- Live Unobstructed Canvas Stage (Zero Blocking Boot Modal!) -->
     <main class="stage-wrap">
-      <canvas id="tide-canvas" width="800" height="500" aria-label="Song Tide musical whale adventure"></canvas>
+      <canvas id="tide-canvas" width="800" height="500" aria-label="Song Tide musical ocean canvas"></canvas>
 
-      <!-- Live Stage Progress Strip -->
-      <div class="hud-float">
-        <span id="stage-name-hud" class="hud-chip">1. Sleepy Octopus</span>
-        <span id="mood-hud" class="hud-chip mood-sun">☀ Sunny</span>
-        <span id="score-hud" class="hud-chip">★ 0</span>
-        <span id="prog-hud" class="hud-chip">0%</span>
+      <!-- Non-blocking sky pill in Wave Run idle/playing -->
+      <div id="sky-pill-bar" class="sky-pill-bar">
+        <button id="prev-song-btn" class="sky-nav" type="button" aria-label="Previous song">&lsaquo;</button>
+        <button id="play-song-btn" class="sky-play-btn" type="button">▶ Play: 1. Hot Cross Buns</button>
+        <button id="next-song-btn" class="sky-nav" type="button" aria-label="Next song">&rsaquo;</button>
+        <button id="retry-inline-btn" class="sky-nav hidden" type="button" title="Restart song (R)">↻</button>
+        <span id="live-pct-chip" class="sky-stat hidden">0%</span>
       </div>
 
-      <!-- Tactile Bottom Voice Controls (Zero ambiguity on desktop & touch!) -->
-      <div class="voice-bar" aria-label="Whale voice controls">
-        <button id="soft-btn" class="voice-btn soft" type="button">
-          <span class="v-icon">🤫</span>
-          <span class="v-label">Whisper <em>(p)</em></span>
-          <kbd>Z / Shift</kbd>
-        </button>
-        <button id="loud-btn" class="voice-btn loud" type="button">
-          <span class="v-icon">📣</span>
-          <span class="v-label">Sing Loud <em>(f)</em></span>
-          <kbd>Space / X</kbd>
-        </button>
-      </div>
-
-      <!-- Intro / Result Overlay -->
-      <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
-        <div class="modal-card">
-          <span id="overlay-badge" class="modal-badge">CH 1 • STAGE 1</span>
-          <h1 id="overlay-title">Song Tide</h1>
-          <div id="overlay-stars" class="overlay-stars hidden"></div>
-          <p id="overlay-sub">Swim Pip the whale up and down to match the song. Hold <strong>Whisper</strong> past sleepy octopuses and <strong>Sing Loud</strong> to crack bubble-rocks!</p>
-          <div id="overlay-unlock" class="unlock-callout hidden"></div>
-          <div class="modal-actions">
-            <button id="overlay-map-btn" class="m-btn ghost" type="button">All Stages</button>
-            <button id="overlay-play-btn" class="m-btn primary" type="button">Start Swimming</button>
+      <!-- Compact Ribbon Studio Bottom Bar (only visible in Ribbon Studio) -->
+      <div id="studio-bar" class="studio-bar hidden">
+        <div class="studio-row">
+          <button id="st-play-btn" class="st-btn primary" type="button">▶ Play</button>
+          <label class="st-bpm" for="st-bpm-range">
+            <span id="st-bpm-val">92</span> BPM
+            <input id="st-bpm-range" type="range" min="70" max="130" value="92">
+          </label>
+          <div class="voice-pills" role="group" aria-label="Voice sound">
+            <button class="st-pill active" type="button" data-voice="0">Whale</button>
+            <button class="st-pill" type="button" data-voice="1">Marimba</button>
+            <button class="st-pill" type="button" data-voice="2">Jelly</button>
           </div>
-          <p class="overlay-hint">Drag / ↑↓ to swim pitch &bull; Z/Shift = Whisper (p) &bull; Space/X = Loud (f)</p>
+          <select id="st-preset-sel" class="st-select" aria-label="Load melody preset">
+            <option value="">Preset...</option>
+            <option value="hotcross">Hot Cross Loop</option>
+            <option value="twinkle">Twinkle Riff</option>
+            <option value="spooky">Spooky Groove</option>
+          </select>
+          <button id="st-clear-btn" class="st-btn" type="button">Clear</button>
+        </div>
+        <div class="studio-row share">
+          <input id="song-code-input" type="text" maxlength="64" placeholder="Paste #song= code or click Share" aria-label="Song share code">
+          <button id="st-share-btn" class="st-btn mint" type="button">Share #song=</button>
+          <button id="st-load-btn" class="st-btn" type="button">Load</button>
+          <span id="st-feedback" class="st-feedback" aria-live="polite"></span>
         </div>
       </div>
 
-      <!-- Chapter Stage Map Drawer -->
-      <div id="map-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
+      <!-- Song Complete / Try Again Card (only appears AFTER finishing a song) -->
+      <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="res-title">
+        <div class="modal-card">
+          <span id="res-badge" class="modal-badge">WAVE RUN</span>
+          <h2 id="res-title">Wave Master!</h2>
+          <div id="res-stars" class="res-stars">★★★</div>
+          <p id="res-sub">94% • 1,620 pts</p>
+          <div id="res-unlocks" class="unlock-box hidden"></div>
+          <div class="modal-actions">
+            <button id="res-flip-btn" class="m-btn mood" type="button">Hear it Spooky! ☾</button>
+            <button id="res-retry-btn" class="m-btn ghost" type="button">Retry</button>
+            <button id="res-next-btn" class="m-btn primary" type="button">Next Song</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Songs / Hats / Discovery Cards Drawer -->
+      <div id="songs-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="songs-title">
         <div class="drawer-card">
           <div class="drawer-head">
             <div>
-              <h2 id="map-title">Reef Chapters (13 Stages)</h2>
-              <p class="drawer-sub">1 Toy, 3 Chapters: Quiet &amp; Loud → High &amp; Low → Sunny &amp; Spooky!</p>
+              <h2 id="songs-title">Songs, Cosmetics &amp; Discoveries</h2>
+              <p class="drawer-sub">Earn stars by singing each song (`>=50%` = 1★, `>=75%` = 2★, `>=90%` = 3★)!</p>
             </div>
-            <button id="close-map-btn" class="close-x" type="button" aria-label="Close stage map">&times;</button>
+            <button id="close-songs-btn" class="close-x" type="button" aria-label="Close drawer">&times;</button>
           </div>
-          <div id="map-content" class="map-content"></div>
-        </div>
-      </div>
 
-      <!-- Music Badges Drawer -->
-      <div id="badges-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="badges-title">
-        <div class="drawer-card narrow">
-          <div class="drawer-head">
-            <div>
-              <h2 id="badges-title">Music Explorer Badges</h2>
-              <p class="drawer-sub">Play through each chapter to unlock real music words—no quizzes!</p>
-            </div>
-            <button id="close-badges-btn" class="close-x" type="button" aria-label="Close badges">&times;</button>
-          </div>
-          <div id="badges-grid" class="badges-grid"></div>
+          <section class="drawer-sec">
+            <h3>Songs (6)</h3>
+            <div id="songs-grid" class="songs-grid"></div>
+          </section>
+
+          <section class="drawer-sec">
+            <h3>Pip Cosmetics (3)</h3>
+            <div id="cosmetics-grid" class="cosmetics-grid"></div>
+          </section>
+
+          <section class="drawer-sec">
+            <h3>Music Discovery Cards (5)</h3>
+            <div id="cards-grid" class="cards-grid"></div>
+          </section>
         </div>
       </div>
     </main>

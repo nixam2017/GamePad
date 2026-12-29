@@ -30,17 +30,17 @@
     {
       "id": "song-tide",
       "title": "Song Tide",
-      "tagline": "Swim a singing whale through 3 reef chapters: Whisper vs. Loud, Pitch & Sunny/Spooky Moods.",
-      "description": "Guide Pip the singing whale across 13 bite-sized underwater stages! Chapter 1 explores Whisper (p), Loud (f), quick taps & smooth holds; Chapter 2 glides up and down musical pitch rings (with optional 5-line Staff guide); Chapter 3 flips the whole ocean between Sunny (Major) and Spooky (Minor) moods—zero quizzes, zero MP3s, fully playable muted.",
+      "tagline": "Sing melodies with one wave gesture, pop short notes, trace smooth glides & flip Sunny/Spooky moods.",
+      "description": "Press and glide Pip the whale across 8 rainbow pitch currents in 6 playable tunes—from Hot Cross Buns and Twinkle, Twinkle to Tide Finale—or paint looping melodies in Ribbon Studio with shareable #song= codes! Flip any song between Sunny (Major) and Spooky (Minor), unlock 3 whale cosmetics, and earn 5 music Discovery Cards—zero ads, zero MP3s, fully playable muted.",
       "category": "Music",
-      "tags": ["music", "pitch", "dynamics", "touch-ready"],
+      "tags": ["music", "melody", "creative", "touch-ready"],
       "entry": "./games/song-tide/index.html",
       "thumbnail": "./games/song-tide/cover.svg",
       "controls": [
-        "Mouse / Touch drag Y or ↑/↓ / W/S — Swim higher or lower pitch",
-        "Z / Shift / J or Whisper button — Soft voice (p) past sleepy octopuses",
-        "Space / X / K or Sing Loud button — Strong voice (f) to crack rocks",
-        "R — Retry stage · M — Toggle audio (full visual cues stay active)"
+        "Click / Touch & drag Y on ocean — Sing & swim high or low (tap = Pop, hold = Glide)",
+        "↑ / ↓ or W / S — Step pitch lane · Hold Space — Sing current lane",
+        "Tide button (☀ / ☾) or T — Flip song live between Sunny and Spooky moods",
+        "R — Retry song · M — Toggle synth sound (full visual cues stay active)"
       ],
       "aspectRatio": "16:10",
       "players": "1 Player",

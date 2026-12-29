@@ -1,131 +1,243 @@
 (function () {
   "use strict";
 
-  const SAVE_KEY = "gamepad_song_tide_v1";
+  const SAVE_KEY = "gamepad_song_tide_v2";
   const LOGICAL_W = 800;
   const LOGICAL_H = 500;
-  const WHALE_X = 165;
   const LANE_COUNT = 8;
-  const TOP_Y = 112;
-  const LANE_STEP = 40; // lane 7 = 112 (C5), lane 0 = 392 (C4)
+  const TOP_Y = 92;        // lane 7 = 92 (C5)
+  const LANE_STEP = 44;    // lane 0 = 400 (C4)
+  const WHALE_X = 185;
+  const PX_PER_BEAT = 132;
+  const STUDIO_STEPS = 16;
 
-  const SCALE_MAJOR = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
-  const SCALE_MINOR = [261.63, 293.66, 311.13, 349.23, 392.00, 415.30, 466.16, 523.25];
-  const NOTE_NAMES_MAJ = ["C", "D", "E", "F", "G", "A", "B", "C'"];
-  const NOTE_NAMES_MIN = ["C", "D", "E♭", "F", "G", "A♭", "B♭", "C'"];
-
-  const BADGES = [
-    { id: "piano", stageIdx: 0, title: "piano (p)", desc: "Whisper softly past sleeping octopuses!" },
-    { id: "forte", stageIdx: 1, title: "forte (f)", desc: "Sing loudly to crack bubble-rock gates!" },
-    { id: "staccato", stageIdx: 2, title: "staccato (•)", desc: "Bounce short, playful notes on clam chimes!" },
-    { id: "legato", stageIdx: 3, title: "legato (⌒)", desc: "Hold smooth, connected notes in tunnels!" },
-    { id: "contour", stageIdx: 5, title: "Pitch Contour", desc: "Glide higher & lower with a melody shape!" },
-    { id: "intervals", stageIdx: 7, title: "Steps & Leaps", desc: "Follow rising and jumping jellyfish songs!" },
-    { id: "mood", stageIdx: 8, title: "Major vs. Minor", desc: "Flip a song between Sunny & Spooky!" },
-    { id: "maestro", stageIdx: 12, title: "Song Tide Maestro", desc: "Mastered the Reef Encore Finale!" }
+  // Boomwhacker-inspired rainbow lanes (0=C4 .. 7=C5)
+  const LANES = [
+    { name: "C",  minName: "C",  color: "#f87171", majFreq: 261.63, minFreq: 261.63, bends: false },
+    { name: "D",  minName: "D",  color: "#fb923c", majFreq: 293.66, minFreq: 293.66, bends: false },
+    { name: "E",  minName: "E♭", color: "#facc15", majFreq: 329.63, minFreq: 311.13, bends: true  },
+    { name: "F",  minName: "F",  color: "#4ade80", majFreq: 349.23, minFreq: 349.23, bends: false },
+    { name: "G",  minName: "G",  color: "#2dd4bf", majFreq: 392.00, minFreq: 392.00, bends: false },
+    { name: "A",  minName: "A♭", color: "#38bdf8", majFreq: 440.00, minFreq: 415.30, bends: true  },
+    { name: "B",  minName: "B♭", color: "#818cf8", majFreq: 493.88, minFreq: 466.16, bends: true  },
+    { name: "C'", minName: "C'", color: "#c084fc", majFreq: 523.25, minFreq: 523.25, bends: false }
   ];
 
-  // Compact declarative builders for all 13 stages (3 Chapters + Encore)
-  function oOct(x, lane) { return { type: "octopus", x, lane, done: false, woke: false }; }
-  function oRock(x) { return { type: "rock", x, lane: 3.5, done: false, broken: false }; }
-  function oClam(x, lane) { return { type: "clam", x, lane, done: false }; }
-  function oTun(x, lane, len) { return { type: "tunnel", x, lane, len, progress: 0, done: false }; }
-  function oRing(x, lane) { return { type: "ring", x, lane, done: false }; }
-  function oMood(x, mood) { return { type: "mood", x, lane: 3.5, mood, done: false }; }
-  function oCrit(x, lane, mood) { return { type: "critter", x, lane, mood, done: false }; }
-
-  const STAGES = [
-    // Chapter 1: Quiet Caves (Dynamics & Articulation)
-    { ch: 1, chName: "Quiet Caves", name: "1. Sleepy Octopus", speed: 128, mood: "sunny", badge: "piano",
-      tip: "Hold Whisper (p) or drift gently past sleepy octopuses!",
-      items: [oOct(560, 4), oOct(880, 2), oOct(1210, 5), oOct(1540, 3), oOct(1860, 4)] },
-    { ch: 1, chName: "Quiet Caves", name: "2. Crack the Coral", speed: 132, mood: "sunny", badge: "forte",
-      tip: "Hold Sing Loud (f) to crack shimmering bubble-rock gates!",
-      items: [oRock(580), oRock(920), oOct(1240, 3), oRock(1560), oRock(1900)] },
-    { ch: 1, chName: "Quiet Caves", name: "3. Clam Hoppers", speed: 136, mood: "sunny", badge: "staccato",
-      tip: "Tap quick notes on Clams, then hold smooth inside Bubble Tunnels!",
-      items: [oClam(560, 3), oClam(740, 4), oClam(920, 3), oTun(1160, 4, 260), oClam(1620, 5), oTun(1860, 3, 240)] },
-    { ch: 1, chName: "Quiet Caves", name: "4. Echo Cavern", speed: 140, mood: "sunny", badge: "legato",
-      tip: "Mix quiet octopuses, loud rocks, quick clams, and smooth tunnels!",
-      items: [oOct(560, 4), oRock(880), oClam(1180, 2), oClam(1360, 4), oTun(1580, 5, 250), oOct(2020, 2), oRock(2320)] },
-
-    // Chapter 2: Singing Currents (High vs Low Pitch)
-    { ch: 2, chName: "Singing Currents", name: "5. Rising Tide", speed: 138, mood: "sunny",
-      tip: "Swim up & down (↑↓ or drag) so Pip glides through matching high & low rings!",
-      items: [oRing(540, 0), oRing(740, 1), oRing(940, 2), oRing(1140, 4), oRing(1340, 5), oRing(1540, 7), oRing(1780, 5), oRing(1980, 2)] },
-    { ch: 2, chName: "Singing Currents", name: "6. Valley Song", speed: 142, mood: "sunny", badge: "contour",
-      tip: "Follow the wave up into the high notes and dip down into the deep ones!",
-      items: [oRing(540, 2), oRing(740, 4), oRing(940, 6), oRing(1140, 4), oRing(1340, 1), oRing(1540, 3), oRing(1740, 6), oRing(1940, 7), oRing(2160, 4)] },
-    { ch: 2, chName: "Singing Currents", name: "7. Echo Jellyfish", speed: 146, mood: "sunny",
-      tip: "Listen for big leaps and smooth steps through the jellyfish chorus!",
-      items: [oRing(520, 2), oRing(710, 3), oRing(900, 4), oRing(1120, 7), oRing(1340, 0), oRing(1540, 2), oRing(1740, 4), oRing(1960, 7), oRing(2180, 4)] },
-    { ch: 2, chName: "Singing Currents", name: "8. Currents Concert", speed: 148, mood: "sunny", badge: "intervals",
-      tip: "Combine High/Low pitch rings with Whisper octopuses and Loud rocks!",
-      items: [oRing(540, 1), oRing(740, 4), oOct(1020, 5), oRing(1320, 6), oRock(1620), oRing(1940, 2), oTun(2160, 4, 240), oRing(2560, 7)] },
-
-    // Chapter 3: Mood Lagoon (Sunny Major vs Spooky Minor)
-    { ch: 3, chName: "Mood Lagoon", name: "9. Sun & Moon", speed: 140, mood: "sunny", badge: "mood",
-      tip: "Hit Sun (☀) for Sunny vibes and Moon (☾) for Spooky vibes—hear one note flip the whole ocean!",
-      items: [oCrit(620, 3, "sunny"), oMood(880, "spooky"), oCrit(1180, 4, "spooky"), oRing(1420, 2), oMood(1680, "sunny"), oCrit(1980, 3, "sunny"), oRing(2220, 4)] },
-    { ch: 3, chName: "Mood Lagoon", name: "10. Grumpy Crab's Song", speed: 146, mood: "spooky",
-      tip: "Switch between Moon & Sun pearls in time to cheer up matching reef friends!",
-      items: [oCrit(580, 2, "spooky"), oRing(820, 2), oMood(1060, "sunny"), oCrit(1360, 5, "sunny"), oMood(1620, "spooky"), oCrit(1920, 3, "spooky"), oRock(2220)] },
-    { ch: 3, chName: "Mood Lagoon", name: "11. Harmony Reef", speed: 150, mood: "sunny",
-      tip: "Weave melodies while flipping Sunny & Spooky reef moods!",
-      items: [oRing(540, 2), oRing(720, 4), oMood(940, "spooky"), oRing(1200, 2), oCrit(1420, 5, "spooky"), oOct(1680, 3), oMood(1940, "sunny"), oRing(2200, 7), oCrit(2440, 4, "sunny")] },
-    { ch: 3, chName: "Mood Lagoon", name: "12. Lagoon Festival", speed: 154, mood: "sunny",
-      tip: "Celebrate with every critter across the shimmering lagoon!",
-      items: [oClam(540, 2), oClam(700, 4), oMood(920, "spooky"), oTun(1160, 4, 240), oCrit(1560, 2, "spooky"), oRock(1840), oMood(2120, "sunny"), oCrit(2420, 5, "sunny"), oRing(2640, 7)] },
-
-    // Encore Finale
-    { ch: 4, chName: "Reef Encore", name: "13. Tide Maestro Encore", speed: 158, mood: "sunny", badge: "maestro",
-      tip: "The grand underwater encore: Whisper, Sing Loud, Pitch Rings & Mood Pearls!",
-      items: [
-        oRing(540, 0), oRing(720, 2), oRing(900, 4), oOct(1180, 5), oRock(1480),
-        oMood(1760, "spooky"), oRing(2020, 2), oCrit(2260, 4, "spooky"), oClam(2500, 2), oClam(2680, 5),
-        oMood(2940, "sunny"), oTun(3180, 4, 280), oRock(3620), oCrit(3920, 6, "sunny"), oRing(4140, 7)
-      ] }
+  const COSMETICS = [
+    { id: "none",   name: "Classic Pip",       req: 0,  desc: "Sunny reef whale" },
+    { id: "pirate", name: "Pirate Hat",        req: 3,  desc: "Navy tricorn with note patch" },
+    { id: "aurora", name: "Aurora Tail",       req: 8,  desc: "Rainbow shimmer tail & trail" },
+    { id: "crown",  name: "Star Crown & Spout",req: 14, desc: "Golden crown + star fountain!" }
   ];
 
-  // DOM Elements
+  const DISCOVERY_CARDS = [
+    { id: "staccato", title: "Staccato (Short Pop)",    desc: "Pop! notes are short and bouncy—musicians call that staccato." },
+    { id: "legato",   title: "Legato (Smooth Glide)",   desc: "Holding notes cleanly end-to-end creates connected singing called legato." },
+    { id: "contour",  title: "Pitch Contour (Shape)",   desc: "The rising and falling line of your glowing ribbon is the pitch contour." },
+    { id: "steps",    title: "Steps & Leaps",           desc: "Moving to a neighbor lane is a step; jumping across lanes is a leap." },
+    { id: "mood",     title: "Major vs. Minor",         desc: "Lowering just E♭, A♭, and B♭ flips bright Major into mysterious Minor!" }
+  ];
+
+  const SONGS = [
+    {
+      id: "hot-cross-buns", title: "1. Hot Cross Buns", bpm: 76, leadInBeats: 4,
+      activeLanes: [0, 1, 2], endBeat: 20,
+      notes: [
+        { beat: 4.0, lane: 2, type: "glide", durBeats: 1.0 }, { beat: 5.0, lane: 1, type: "glide", durBeats: 1.0 },
+        { beat: 6.0, lane: 0, type: "glide", durBeats: 2.0 }, { beat: 8.0, lane: 2, type: "glide", durBeats: 1.0 },
+        { beat: 9.0, lane: 1, type: "glide", durBeats: 1.0 }, { beat: 10.0, lane: 0, type: "glide", durBeats: 2.0 },
+        { beat: 12.0, lane: 0, type: "pop", durBeats: 0.5 },  { beat: 12.5, lane: 0, type: "pop", durBeats: 0.5 },
+        { beat: 13.0, lane: 0, type: "pop", durBeats: 0.5 },  { beat: 13.5, lane: 0, type: "pop", durBeats: 0.5 },
+        { beat: 14.0, lane: 1, type: "pop", durBeats: 0.5 },  { beat: 14.5, lane: 1, type: "pop", durBeats: 0.5 },
+        { beat: 15.0, lane: 1, type: "pop", durBeats: 0.5 },  { beat: 15.5, lane: 1, type: "pop", durBeats: 0.5 },
+        { beat: 16.0, lane: 2, type: "glide", durBeats: 1.0 },{ beat: 17.0, lane: 1, type: "glide", durBeats: 1.0 },
+        { beat: 18.0, lane: 0, type: "glide", durBeats: 2.0 }
+      ]
+    },
+    {
+      id: "mary-lamb", title: "2. Mary Had a Little Lamb", bpm: 90, leadInBeats: 4,
+      activeLanes: [0, 1, 2, 4], endBeat: 35,
+      notes: [
+        { beat: 4.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 5.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 6.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 7.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 8.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 9.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 10.0, lane: 2, type: "glide", durBeats: 2.0 },
+        { beat: 12.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 13.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 14.0, lane: 1, type: "glide", durBeats: 2.0 },
+        { beat: 16.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 17.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 18.0, lane: 4, type: "glide", durBeats: 2.0 },
+        { beat: 20.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 21.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 22.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 23.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 24.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 25.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 26.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 27.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 28.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 29.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 30.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 31.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 32.0, lane: 0, type: "glide", durBeats: 3.0 }
+      ]
+    },
+    {
+      id: "ode-to-joy", title: "3. Ode to Joy", bpm: 92, leadInBeats: 4,
+      activeLanes: [0, 1, 2, 3, 4], endBeat: 36,
+      notes: [
+        { beat: 4.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 5.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 6.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 7.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 8.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 9.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 10.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 11.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 12.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 13.0, lane: 0, type: "pop", durBeats: 1.0 },
+        { beat: 14.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 15.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 16.0, lane: 2, type: "glide", durBeats: 1.5 }, { beat: 17.5, lane: 1, type: "pop", durBeats: 0.5 },
+        { beat: 18.0, lane: 1, type: "glide", durBeats: 2.0 },
+        { beat: 20.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 21.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 22.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 23.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 24.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 25.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 26.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 27.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 28.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 29.0, lane: 0, type: "pop", durBeats: 1.0 },
+        { beat: 30.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 31.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 32.0, lane: 1, type: "glide", durBeats: 1.5 }, { beat: 33.5, lane: 0, type: "pop", durBeats: 0.5 },
+        { beat: 34.0, lane: 0, type: "glide", durBeats: 2.0 }
+      ]
+    },
+    {
+      id: "twinkle", title: "4. Twinkle, Twinkle", bpm: 92, leadInBeats: 4,
+      activeLanes: [0, 1, 2, 3, 4, 5], endBeat: 52,
+      notes: [
+        { beat: 4.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 5.0, lane: 0, type: "pop", durBeats: 1.0 },
+        { beat: 6.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 7.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 8.0, lane: 5, type: "pop", durBeats: 1.0 }, { beat: 9.0, lane: 5, type: "pop", durBeats: 1.0 },
+        { beat: 10.0, lane: 4, type: "glide", durBeats: 2.0 },
+        { beat: 12.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 13.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 14.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 15.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 16.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 17.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 18.0, lane: 0, type: "glide", durBeats: 2.0 },
+        { beat: 20.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 21.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 22.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 23.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 24.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 25.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 26.0, lane: 1, type: "glide", durBeats: 2.0 },
+        { beat: 28.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 29.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 30.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 31.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 32.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 33.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 34.0, lane: 1, type: "glide", durBeats: 2.0 },
+        { beat: 36.0, lane: 0, type: "pop", durBeats: 1.0 }, { beat: 37.0, lane: 0, type: "pop", durBeats: 1.0 },
+        { beat: 38.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 39.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 40.0, lane: 5, type: "pop", durBeats: 1.0 }, { beat: 41.0, lane: 5, type: "pop", durBeats: 1.0 },
+        { beat: 42.0, lane: 4, type: "glide", durBeats: 2.0 },
+        { beat: 44.0, lane: 3, type: "pop", durBeats: 1.0 }, { beat: 45.0, lane: 3, type: "pop", durBeats: 1.0 },
+        { beat: 46.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 47.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 48.0, lane: 1, type: "pop", durBeats: 1.0 }, { beat: 49.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 50.0, lane: 0, type: "glide", durBeats: 2.0 }
+      ]
+    },
+    {
+      id: "pop-reef-bounce", title: "5. Pop Reef Bounce", bpm: 92, leadInBeats: 4,
+      activeLanes: [0, 1, 2, 4, 5, 7], endBeat: 29,
+      notes: [
+        { beat: 4.0, lane: 0, type: "pop", durBeats: 0.5 }, { beat: 4.5, lane: 2, type: "pop", durBeats: 0.5 },
+        { beat: 5.0, lane: 4, type: "pop", durBeats: 0.5 }, { beat: 5.5, lane: 2, type: "pop", durBeats: 0.5 },
+        { beat: 6.0, lane: 4, type: "glide", durBeats: 2.0 },
+        { beat: 8.0, lane: 5, type: "pop", durBeats: 0.5 }, { beat: 8.5, lane: 4, type: "pop", durBeats: 0.5 },
+        { beat: 9.0, lane: 2, type: "pop", durBeats: 0.5 }, { beat: 9.5, lane: 1, type: "pop", durBeats: 0.5 },
+        { beat: 10.0, lane: 0, type: "glide", durBeats: 2.0 },
+        { beat: 12.0, lane: 4, type: "pop", durBeats: 1.0 }, { beat: 13.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 14.0, lane: 5, type: "glide", durBeats: 2.0 },
+        { beat: 16.0, lane: 2, type: "pop", durBeats: 1.0 }, { beat: 17.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 18.0, lane: 0, type: "glide", durBeats: 2.0 },
+        { beat: 20.0, lane: 0, type: "pop", durBeats: 0.5 }, { beat: 20.5, lane: 2, type: "pop", durBeats: 0.5 },
+        { beat: 21.0, lane: 4, type: "pop", durBeats: 0.5 }, { beat: 21.5, lane: 7, type: "pop", durBeats: 0.5 },
+        { beat: 22.0, lane: 7, type: "glide", durBeats: 2.0 },
+        { beat: 24.0, lane: 5, type: "glide", durBeats: 1.0 }, { beat: 25.0, lane: 4, type: "glide", durBeats: 1.0 },
+        { beat: 26.0, lane: 2, type: "pop", durBeats: 0.5 }, { beat: 26.5, lane: 1, type: "pop", durBeats: 0.5 },
+        { beat: 27.0, lane: 0, type: "glide", durBeats: 2.0 }
+      ]
+    },
+    {
+      id: "tide-finale", title: "6. Tide Finale", bpm: 92, leadInBeats: 4,
+      activeLanes: [0, 1, 2, 3, 4, 5, 6, 7], endBeat: 36,
+      notes: [
+        { beat: 4.0, lane: 0, type: "glide", durBeats: 1.0 }, { beat: 5.0, lane: 1, type: "glide", durBeats: 1.0 },
+        { beat: 6.0, lane: 2, type: "glide", durBeats: 1.0 }, { beat: 7.0, lane: 3, type: "glide", durBeats: 1.0 },
+        { beat: 8.0, lane: 4, type: "pop", durBeats: 0.5 },   { beat: 8.5, lane: 4, type: "pop", durBeats: 0.5 },
+        { beat: 9.0, lane: 5, type: "pop", durBeats: 1.0 },   { beat: 10.0, lane: 6, type: "glide", durBeats: 2.0 },
+        { beat: 12.0, lane: 7, type: "pop", durBeats: 0.5 },  { beat: 12.5, lane: 6, type: "pop", durBeats: 0.5 },
+        { beat: 13.0, lane: 5, type: "pop", durBeats: 0.5 },  { beat: 13.5, lane: 4, type: "pop", durBeats: 0.5 },
+        { beat: 14.0, lane: 2, type: "glide", durBeats: 2.0 },
+        { beat: 16.0, lane: 3, type: "pop", durBeats: 1.0 },  { beat: 17.0, lane: 1, type: "pop", durBeats: 1.0 },
+        { beat: 18.0, lane: 0, type: "glide", durBeats: 2.0 },
+        { beat: 20.0, lane: 0, type: "pop", durBeats: 0.5 },  { beat: 20.5, lane: 2, type: "pop", durBeats: 0.5 },
+        { beat: 21.0, lane: 4, type: "pop", durBeats: 0.5 },  { beat: 21.5, lane: 6, type: "pop", durBeats: 0.5 },
+        { beat: 22.0, lane: 7, type: "glide", durBeats: 2.0 },
+        { beat: 24.0, lane: 6, type: "glide", durBeats: 1.0 },{ beat: 25.0, lane: 5, type: "glide", durBeats: 1.0 },
+        { beat: 26.0, lane: 4, type: "pop", durBeats: 1.0 },  { beat: 27.0, lane: 2, type: "pop", durBeats: 1.0 },
+        { beat: 28.0, lane: 3, type: "pop", durBeats: 0.5 },  { beat: 28.5, lane: 4, type: "pop", durBeats: 0.5 },
+        { beat: 29.0, lane: 5, type: "pop", durBeats: 0.5 },  { beat: 29.5, lane: 6, type: "pop", durBeats: 0.5 },
+        { beat: 30.0, lane: 7, type: "glide", durBeats: 1.0 },{ beat: 31.0, lane: 4, type: "pop", durBeats: 1.0 },
+        { beat: 32.0, lane: 2, type: "glide", durBeats: 1.0 },{ beat: 33.0, lane: 1, type: "glide", durBeats: 1.0 },
+        { beat: 34.0, lane: 0, type: "glide", durBeats: 2.0 }
+      ]
+    }
+  ];
+
+  const STUDIO_PRESETS = {
+    hotcross: "80-0-0-cCbBaAAAcCbBaAAA",
+    twinkle:  "92-0-1-0.0.4.4.5.5.eE..",
+    spooky:   "88-1-2-0.2.4.cC2.5.4.aA"
+  };
+
+  // DOM references
   const canvas = document.getElementById("tide-canvas");
   const ctx = canvas.getContext("2d");
-  const chapterPill = document.getElementById("chapter-pill");
-  const stageNameHud = document.getElementById("stage-name-hud");
-  const moodHud = document.getElementById("mood-hud");
-  const scoreHud = document.getElementById("score-hud");
-  const progHud = document.getElementById("prog-hud");
-  const badgeCountEl = document.getElementById("badge-count");
-
-  const mapBtn = document.getElementById("map-btn");
-  const badgesBtn = document.getElementById("badges-btn");
-  const staffBtn = document.getElementById("staff-btn");
+  const modeWaveBtn = document.getElementById("mode-wave-btn");
+  const modeStudioBtn = document.getElementById("mode-studio-btn");
+  const tideBtn = document.getElementById("tide-btn");
+  const songsBtn = document.getElementById("songs-btn");
+  const starPill = document.getElementById("star-pill");
   const soundBtn = document.getElementById("sound-btn");
-  const retryBtn = document.getElementById("retry-btn");
-  const softBtn = document.getElementById("soft-btn");
-  const loudBtn = document.getElementById("loud-btn");
 
-  const overlay = document.getElementById("overlay");
-  const overlayBadge = document.getElementById("overlay-badge");
-  const overlayTitle = document.getElementById("overlay-title");
-  const overlayStars = document.getElementById("overlay-stars");
-  const overlaySub = document.getElementById("overlay-sub");
-  const overlayUnlock = document.getElementById("overlay-unlock");
-  const overlayMapBtn = document.getElementById("overlay-map-btn");
-  const overlayPlayBtn = document.getElementById("overlay-play-btn");
+  const skyPillBar = document.getElementById("sky-pill-bar");
+  const prevSongBtn = document.getElementById("prev-song-btn");
+  const playSongBtn = document.getElementById("play-song-btn");
+  const nextSongBtn = document.getElementById("next-song-btn");
+  const retryInlineBtn = document.getElementById("retry-inline-btn");
+  const livePctChip = document.getElementById("live-pct-chip");
 
-  const mapModal = document.getElementById("map-modal");
-  const closeMapBtn = document.getElementById("close-map-btn");
-  const mapContent = document.getElementById("map-content");
-  const badgesModal = document.getElementById("badges-modal");
-  const closeBadgesBtn = document.getElementById("close-badges-btn");
-  const badgesGrid = document.getElementById("badges-grid");
+  const studioBar = document.getElementById("studio-bar");
+  const stPlayBtn = document.getElementById("st-play-btn");
+  const stBpmRange = document.getElementById("st-bpm-range");
+  const stBpmVal = document.getElementById("st-bpm-val");
+  const voicePills = Array.from(document.querySelectorAll(".st-pill"));
+  const stPresetSel = document.getElementById("st-preset-sel");
+  const stClearBtn = document.getElementById("st-clear-btn");
+  const songCodeInput = document.getElementById("song-code-input");
+  const stShareBtn = document.getElementById("st-share-btn");
+  const stLoadBtn = document.getElementById("st-load-btn");
+  const stFeedback = document.getElementById("st-feedback");
+
+  const resultModal = document.getElementById("result-modal");
+  const resBadge = document.getElementById("res-badge");
+  const resTitle = document.getElementById("res-title");
+  const resStars = document.getElementById("res-stars");
+  const resSub = document.getElementById("res-sub");
+  const resUnlocks = document.getElementById("res-unlocks");
+  const resFlipBtn = document.getElementById("res-flip-btn");
+  const resRetryBtn = document.getElementById("res-retry-btn");
+  const resNextBtn = document.getElementById("res-next-btn");
+
+  const songsModal = document.getElementById("songs-modal");
+  const closeSongsBtn = document.getElementById("close-songs-btn");
+  const songsGrid = document.getElementById("songs-grid");
+  const cosmeticsGrid = document.getElementById("cosmetics-grid");
+  const cardsGrid = document.getElementById("cards-grid");
 
   // Save data
   let saveData = loadSave();
 
   function defaultSave() {
-    return { stageStars: {}, badges: [], showStaff: false, muted: false };
+    return {
+      songStars: {},
+      cards: [],
+      cosmetic: "none",
+      mood: "sunny",
+      muted: false
+    };
   }
 
   function loadSave() {
@@ -141,17 +253,46 @@
   function persistSave() {
     try {
       window.localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-    } catch (_err) {
-      // Ignore storage errors
-    }
+    } catch (_err) { /* ignore */ }
   }
 
-  // Smooth Zero-Click Web Audio Synthesizer (zero MP3s)
+  function totalStars() {
+    return Object.values(saveData.songStars || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function yForLane(lane) {
+    return TOP_Y + (LANE_COUNT - 1 - lane) * LANE_STEP;
+  }
+
+  function floatLaneForY(y) {
+    return clamp(LANE_COUNT - 1 - (y - TOP_Y) / LANE_STEP, 0, LANE_COUNT - 1);
+  }
+
+  function laneFreq(floatLane, mood) {
+    const key = mood === "spooky" ? "minFreq" : "majFreq";
+    const nearest = Math.round(floatLane);
+    // Honest pitch rule: only snap within +-0.45 lane; otherwise continuous log interpolation!
+    if (Math.abs(floatLane - nearest) <= 0.45) {
+      return LANES[clamp(nearest, 0, 7)][key];
+    }
+    const lo = clamp(Math.floor(floatLane), 0, 7);
+    const hi = clamp(Math.ceil(floatLane), 0, 7);
+    if (lo === hi) return LANES[lo][key];
+    const t = floatLane - lo;
+    return LANES[lo][key] * Math.pow(LANES[hi][key] / LANES[lo][key], t);
+  }
+
+  // --- Warm 3-Voice Web Audio Synthesizer + 4/4 Chord Bed ---
   let audioCtx = null;
-  let whaleOsc = null;
-  let whaleSub = null;
-  let whaleGain = null;
-  let whaleFilter = null;
+  let compressor = null;
+  let masterGain = null;
+  let noiseBuf = null;
+  let whale = null; // continuous singing voice
+  let currentVoiceIdx = 0; // 0 Whale, 1 Marimba, 2 Jelly
 
   function ensureAudio() {
     if (saveData.muted) return null;
@@ -160,24 +301,47 @@
         const Ctor = window.AudioContext || window.webkitAudioContext;
         if (!Ctor) return null;
         audioCtx = new Ctor();
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(3, audioCtx.currentTime);
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.55, audioCtx.currentTime);
+        compressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.08);
+        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      if (!whaleOsc) {
-        whaleOsc = audioCtx.createOscillator();
-        whaleSub = audioCtx.createOscillator();
-        whaleFilter = audioCtx.createBiquadFilter();
-        whaleGain = audioCtx.createGain();
-        whaleOsc.type = "sine";
-        whaleSub.type = "triangle";
-        whaleFilter.type = "lowpass";
-        whaleFilter.frequency.setValueAtTime(1400, audioCtx.currentTime);
-        whaleGain.gain.setValueAtTime(0, audioCtx.currentTime);
-        whaleOsc.connect(whaleFilter);
-        whaleSub.connect(whaleFilter);
-        whaleFilter.connect(whaleGain);
-        whaleGain.connect(audioCtx.destination);
-        whaleOsc.start();
-        whaleSub.start();
+      if (!whale) {
+        const o1 = audioCtx.createOscillator();
+        const o2 = audioCtx.createOscillator();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        const g1 = audioCtx.createGain();
+        const g2 = audioCtx.createGain();
+        const lp = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+
+        o1.type = "triangle"; o2.type = "sine";
+        lfo.type = "sine"; lfo.frequency.setValueAtTime(5.2, audioCtx.currentTime);
+        lfoGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        g1.gain.setValueAtTime(0.65, audioCtx.currentTime);
+        g2.gain.setValueAtTime(0.25, audioCtx.currentTime); // true sub-octave warmth!
+        lp.type = "lowpass"; lp.Q.setValueAtTime(2.2, audioCtx.currentTime);
+        lp.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        env.gain.setValueAtTime(0, audioCtx.currentTime);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(o1.frequency);
+        o1.connect(g1); g1.connect(lp);
+        o2.connect(g2); g2.connect(lp);
+        lp.connect(env); env.connect(compressor);
+
+        o1.start(); o2.start(); lfo.start();
+        whale = { o1, o2, lfoGain, lp, env, active: false };
       }
       return audioCtx;
     } catch (_err) {
@@ -185,738 +349,1408 @@
     }
   }
 
-  function updateWhaleVoice(freq, voiceMode) {
-    if (!audioCtx || !whaleGain || !whaleOsc) return;
+  function updateWhaleSynth(freq, singing, heldMs) {
+    if (!audioCtx || !whale) return;
     const now = audioCtx.currentTime;
-    if (saveData.muted || state !== "playing") {
-      whaleGain.gain.setTargetAtTime(0, now, 0.04);
+    if (saveData.muted || !singing) {
+      whale.env.gain.setTargetAtTime(0, now, 0.03);
+      whale.lfoGain.gain.setTargetAtTime(0, now, 0.03);
+      whale.active = false;
       return;
     }
-    whaleOsc.frequency.setTargetAtTime(freq, now, 0.04);
-    whaleSub.frequency.setTargetAtTime(freq * 2, now, 0.04);
-    if (voiceMode === "loud") {
-      whaleFilter.frequency.setTargetAtTime(1900, now, 0.05);
-      whaleGain.gain.setTargetAtTime(0.18, now, 0.035);
-    } else if (voiceMode === "soft") {
-      whaleFilter.frequency.setTargetAtTime(700, now, 0.05);
-      whaleGain.gain.setTargetAtTime(0.06, now, 0.04);
-    } else {
-      whaleGain.gain.setTargetAtTime(0, now, 0.05);
+    whale.o1.frequency.setTargetAtTime(freq, now, 0.018);
+    whale.o2.frequency.setTargetAtTime(freq * 0.5, now, 0.018); // true sub-octave!
+    const cutoff = clamp(freq * 2.4 + 280, 600, 2600);
+    whale.lp.frequency.setTargetAtTime(cutoff, now, 0.03);
+    const vibDepth = heldMs > 180 ? freq * 0.005 : 0;
+    whale.lfoGain.gain.setTargetAtTime(vibDepth, now, 0.08);
+    if (!whale.active) {
+      whale.env.gain.cancelScheduledValues(now);
+      whale.env.gain.setValueAtTime(whale.env.gain.value, now);
+      whale.env.gain.linearRampToValueAtTime(0.22, now + 0.018);
+      whale.active = true;
     }
   }
 
-  function playNote(freq, dur, type, vol) {
+  function playNoteVoice(voiceIdx, freq, durSec, gainVal) {
     const ac = ensureAudio();
     if (!ac) return;
+    const now = ac.currentTime;
+    const vol = gainVal || 0.2;
     try {
-      const now = ac.currentTime;
-      const osc = ac.createOscillator();
-      const g = ac.createGain();
-      osc.type = type || "triangle";
-      osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(vol || 0.1, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      osc.connect(g); g.connect(ac.destination);
-      osc.start(now); osc.stop(now + dur + 0.02);
+      if (voiceIdx === 1) {
+        // Marimba
+        const o1 = ac.createOscillator();
+        const o2 = ac.createOscillator();
+        const g1 = ac.createGain();
+        const g2 = ac.createGain();
+        o1.type = "sine"; o2.type = "triangle";
+        o1.frequency.setValueAtTime(freq, now);
+        o2.frequency.setValueAtTime(freq * 4, now);
+        g1.gain.setValueAtTime(0.001, now);
+        g1.gain.linearRampToValueAtTime(vol * 0.85, now + 0.006);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.22, durSec));
+        g2.gain.setValueAtTime(vol * 0.22, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+        o1.connect(g1); g1.connect(compressor);
+        o2.connect(g2); g2.connect(compressor);
+        o1.start(now); o2.start(now);
+        o1.stop(now + Math.max(0.26, durSec + 0.04));
+        o2.stop(now + 0.06);
+      } else if (voiceIdx === 2) {
+        // Jelly shimmer bell
+        const o1 = ac.createOscillator();
+        const o2 = ac.createOscillator();
+        const lp = ac.createBiquadFilter();
+        const g = ac.createGain();
+        o1.type = "sine"; o2.type = "sine";
+        o1.frequency.setValueAtTime(freq, now);
+        o2.frequency.setValueAtTime(freq * 2.004, now);
+        lp.type = "lowpass"; lp.frequency.setValueAtTime(1600, now); lp.Q.setValueAtTime(1.5, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol * 0.5, now + 0.024);
+        g.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.32, durSec + 0.14));
+        o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(compressor);
+        o1.start(now); o2.start(now);
+        o1.stop(now + Math.max(0.36, durSec + 0.18));
+        o2.stop(now + Math.max(0.36, durSec + 0.18));
+      } else {
+        // One-shot Whale pulse
+        const o1 = ac.createOscillator();
+        const o2 = ac.createOscillator();
+        const lp = ac.createBiquadFilter();
+        const g = ac.createGain();
+        o1.type = "triangle"; o2.type = "sine";
+        o1.frequency.setValueAtTime(freq, now);
+        o2.frequency.setValueAtTime(freq * 0.5, now);
+        lp.type = "lowpass"; lp.frequency.setValueAtTime(clamp(freq * 2.4 + 280, 600, 2600), now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol * 0.65, now + 0.018);
+        g.gain.setTargetAtTime(0.001, now + Math.max(0.06, durSec - 0.04), 0.035);
+        o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(compressor);
+        o1.start(now); o2.start(now);
+        o1.stop(now + durSec + 0.18);
+        o2.stop(now + durSec + 0.18);
+      }
     } catch (_err) { /* ignore */ }
   }
 
-  function playMoodArpeggio(mood) {
-    const notes = mood === "sunny" ? [261.63, 329.63, 392.00] : [261.63, 311.13, 392.00];
-    notes.forEach((f, idx) => window.setTimeout(() => playNote(f, 0.24, "triangle", 0.11), idx * 75));
+  function playBeatAccompaniment(beatInBar, mood, bpm) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const beatDur = 60 / bpm;
+    try {
+      // Soft woodblock/bubble tick
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(beatInBar === 0 ? 880 : 620, now);
+      bp.Q.setValueAtTime(4, now);
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(beatInBar === 0 ? 0.08 : 0.042, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+      src.connect(bp); bp.connect(ng); ng.connect(compressor);
+      src.start(now); src.stop(now + 0.045);
+
+      if (beatInBar === 0) {
+        // Tonic bass C3
+        const bass = ac.createOscillator();
+        const bg = ac.createGain();
+        bass.type = "sine";
+        bass.frequency.setValueAtTime(130.81, now);
+        bg.gain.setValueAtTime(0.001, now);
+        bg.gain.linearRampToValueAtTime(0.095, now + 0.02);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.65, beatDur * 1.4));
+        bass.connect(bg); bg.connect(compressor);
+        bass.start(now); bass.stop(now + Math.min(0.7, beatDur * 1.5));
+
+        // Sustained C Maj / C Min pad chord
+        const chord = mood === "spooky" ? [130.81, 155.56, 196.0] : [130.81, 164.81, 196.0];
+        const lp = ac.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(mood === "spooky" ? 540 : 650, now);
+        const cg = ac.createGain();
+        cg.gain.setValueAtTime(0.001, now);
+        cg.gain.linearRampToValueAtTime(0.044, now + 0.08);
+        cg.gain.setTargetAtTime(0.001, now + beatDur * 3.5, 0.14);
+        lp.connect(cg); cg.connect(compressor);
+        chord.forEach((f) => {
+          const o = ac.createOscillator();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, now);
+          o.connect(lp);
+          o.start(now);
+          o.stop(now + beatDur * 4.2);
+        });
+      }
+    } catch (_err) { /* ignore */ }
   }
 
-  function playStageFanfare() {
-    [392.0, 493.88, 587.33, 783.99].forEach((f, idx) => window.setTimeout(() => playNote(f, 0.28, "triangle", 0.11), idx * 80));
+  function playResultChime(stars) {
+    if (stars === 0) {
+      playNoteVoice(0, 261.63, 0.2, 0.16);
+      window.setTimeout(() => playNoteVoice(0, 196.0, 0.3, 0.14), 160);
+      return;
+    }
+    const notes = saveData.mood === "spooky"
+      ? (stars === 3 ? [261.63, 311.13, 392.0, 523.25] : [261.63, 311.13, 392.0])
+      : (stars === 3 ? [261.63, 329.63, 392.0, 523.25] : [261.63, 329.63, 392.0]);
+    notes.forEach((f, idx) => window.setTimeout(() => playNoteVoice(1, f, 0.25, 0.18), idx * 80));
   }
 
-  function yForLane(lane) {
-    return TOP_Y + (LANE_COUNT - 1 - lane) * LANE_STEP;
+  function playMoodFlipChime(mood) {
+    const notes = mood === "spooky" ? [261.63, 311.13, 392.0] : [261.63, 329.63, 392.0];
+    notes.forEach((f, idx) => window.setTimeout(() => playNoteVoice(2, f, 0.22, 0.15), idx * 65));
   }
 
-  function laneForY(y) {
-    return clamp(Math.round(LANE_COUNT - 1 - (y - TOP_Y) / LANE_STEP), 0, LANE_COUNT - 1);
+  // --- Single Source of Truth Input State Machine ---
+  const input = {
+    activePointerId: null,
+    pointerSinging: false,
+    keySinging: false,
+    activePressId: 0,
+    pressStartMs: 0,
+    pressFloatLane: 3,
+    latchedPopNote: null,
+    targetY: yForLane(3),
+    whaleY: yForLane(3),
+    snapRemainingMs: 0,
+    keyRepeatTimer: null,
+    keyHeldDir: 0
+  };
+
+  function isSinging() {
+    return input.pointerSinging || input.keySinging;
   }
 
-  function clamp(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, v));
-  }
-
-  // Runtime state
-  let stageIdx = 0;
-  let state = "intro"; // "intro" | "playing" | "complete"
-  let items = [];
-  let stageLen = 2200;
-  let scrollX = 0;
-  let whaleY = yForLane(3);
-  let targetY = whaleY;
-  let currentMood = "sunny";
+  // --- App Mode & Runtime State ---
+  let mode = "wave"; // "wave" | "studio"
+  let waveState = "freeplay"; // "freeplay" | "playing" | "encore" | "result"
+  let songIdx = 0;
+  let activeNotes = [];
+  let songTimeMs = 0;
+  let lastBeatTriggered = -1;
   let score = 0;
-  let hits = 0;
-  let totalGoals = 1;
+  let lastClearInfo = null; // { songIdx, stars, mood }
   let simTime = 0;
-  let bubbles = Array.from({ length: 24 }, () => ({
-    x: Math.random() * LOGICAL_W, y: Math.random() * LOGICAL_H, r: 2 + Math.random() * 5, spd: 18 + Math.random() * 32
-  }));
+  let ribbonTrail = []; // { x, y, color, singing }
+  let particles = [];
   let popups = [];
-  let sparkles = [];
+  let bubbles = Array.from({ length: 22 }, () => ({
+    x: Math.random() * LOGICAL_W, y: Math.random() * LOGICAL_H, r: 2 + Math.random() * 4.5, spd: 18 + Math.random() * 28
+  }));
+  let squash = 0;
 
-  // Input flags
-  const keys = { up: false, down: false, soft: false, loud: false };
-  let btnSoft = false;
-  let btnLoud = false;
-  let dragActive = false;
+  // Ribbon Studio state (16 steps = 2 bars of 4/4)
+  const studio = {
+    bpm: 92,
+    playing: false,
+    step: 0,
+    accMs: 0,
+    cells: Array.from({ length: STUDIO_STEPS }, () => null), // null | { lane, kind: "pop"|"start"|"cont" }
+    dragging: false,
+    dragPointerId: null,
+    lastCol: -1
+  };
 
-  function currentVoice() {
-    if (keys.loud || btnLoud) return "loud";
-    if (keys.soft || btnSoft) return "soft";
-    return "drift";
+  function loadStudioCode(code) {
+    if (typeof code !== "string") return false;
+    if (code.length > 64) return false;
+    // Allow pasting raw "80-0-0-..." OR full "...#song=80-0-0-..."
+    const stripped = (code.includes("#song=") ? code.slice(code.indexOf("#song=") + 6) : code).trim();
+    const m = /^(\d{2,3})-([01])-([012])-([.0-7a-hA-H]{16})$/.exec(stripped);
+    if (!m) return false;
+    const bpm = Number(m[1]);
+    if (!Number.isInteger(bpm) || bpm < 70 || bpm > 130) return false;
+    const moodVal = m[2] === "1" ? "spooky" : "sunny";
+    const voiceVal = Number(m[3]);
+    const chars = m[4].split("");
+
+    const parsed = [];
+    for (let i = 0; i < STUDIO_STEPS; i++) {
+      const ch = chars[i];
+      if (ch === ".") {
+        parsed.push(null);
+      } else if (ch >= "0" && ch <= "7") {
+        parsed.push({ lane: Number(ch), kind: "pop" });
+      } else if (ch >= "a" && ch <= "h") {
+        parsed.push({ lane: ch.charCodeAt(0) - 97, kind: "start" });
+      } else {
+        // Uppercase A-H continuation; safely normalize orphan continuations to lowercase start!
+        const lane = ch.charCodeAt(0) - 65;
+        const prev = i > 0 ? parsed[i - 1] : null;
+        const kind = prev && (prev.kind === "start" || prev.kind === "cont") ? "cont" : "start";
+        parsed.push({ lane, kind });
+      }
+    }
+
+    studio.bpm = bpm;
+    saveData.mood = moodVal;
+    currentVoiceIdx = voiceVal;
+    studio.cells = parsed;
+    stBpmRange.value = String(bpm);
+    stBpmVal.textContent = String(bpm);
+    voicePills.forEach((b) => b.classList.toggle("active", Number(b.dataset.voice) === voiceVal));
+    updateTopbarUi();
+    return true;
   }
 
-  function loadStage(idx, autoStart) {
-    stageIdx = clamp(idx, 0, STAGES.length - 1);
-    const st = STAGES[stageIdx];
-    items = st.items.map((it) => ({ ...it, done: false, woke: false, broken: false, progress: 0 }));
-    const maxX = items.reduce((m, it) => Math.max(m, it.x + (it.len || 0)), 1400);
-    stageLen = maxX + 320;
-    scrollX = 0;
-    whaleY = yForLane(3);
-    targetY = whaleY;
-    currentMood = st.mood;
-    score = 0;
-    hits = 0;
-    totalGoals = items.filter((it) => it.type !== "mood").length || 1;
-    popups = [];
-    sparkles = [];
-    state = autoStart ? "playing" : "intro";
+  function encodeStudioCode() {
+    const seq = studio.cells.map((cell, i) => {
+      if (!cell) return ".";
+      if (cell.kind === "pop") return String(cell.lane);
+      if (cell.kind === "start" || i === 0 || !studio.cells[i - 1] || studio.cells[i - 1].kind === "pop") {
+        return String.fromCharCode(97 + cell.lane);
+      }
+      return String.fromCharCode(65 + cell.lane);
+    }).join("");
+    return `${studio.bpm}-${saveData.mood === "spooky" ? 1 : 0}-${currentVoiceIdx}-${seq}`;
+  }
 
-    chapterPill.textContent = st.ch === 4 ? "ENCORE FINALE" : `CH ${st.ch} • ${st.chName}`;
-    stageNameHud.textContent = st.name;
-    updateHud();
+  function anyModalOpen() {
+    return !songsModal.classList.contains("hidden") || !resultModal.classList.contains("hidden");
+  }
 
-    if (autoStart) {
-      overlay.classList.add("hidden");
-      mapModal.classList.add("hidden");
-      badgesModal.classList.add("hidden");
-      ensureAudio();
-    } else {
-      overlayBadge.textContent = st.ch === 4 ? "ENCORE FINALE" : `CH ${st.ch} • STAGE ${stageIdx + 1}`;
-      overlayTitle.textContent = st.name;
-      overlayStars.classList.add("hidden");
-      overlayUnlock.classList.add("hidden");
-      overlaySub.textContent = st.tip;
-      overlayPlayBtn.textContent = "Start Swimming";
-      overlay.classList.remove("hidden");
+  function blurActiveControl() {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
     }
   }
 
-  function updateHud() {
-    const pct = clamp(Math.round((scrollX / Math.max(1, stageLen - WHALE_X)) * 100), 0, 100);
-    scoreHud.textContent = `★ ${score}`;
-    progHud.textContent = `${pct}%`;
-    moodHud.textContent = currentMood === "sunny" ? "☀ Sunny" : "☾ Spooky";
-    moodHud.className = "hud-chip " + (currentMood === "sunny" ? "mood-sun" : "mood-moon");
-    badgeCountEl.textContent = `${saveData.badges.length}/${BADGES.length}`;
-    staffBtn.textContent = saveData.showStaff ? "Staff: On" : "Staff: Off";
-    staffBtn.setAttribute("aria-pressed", String(saveData.showStaff));
-    soundBtn.textContent = saveData.muted ? "Sound: Off" : "Sound: On";
-    soundBtn.setAttribute("aria-pressed", String(!saveData.muted));
-    softBtn.classList.toggle("active", currentVoice() === "soft");
-    loudBtn.classList.toggle("active", currentVoice() === "loud");
+  function startSingPress() {
+    const now = performance.now();
+    input.activePressId += 1;
+    input.pressStartMs = now;
+    input.pressFloatLane = floatLaneForY(input.whaleY);
+    squash = 0.28;
+    ensureAudio();
+
+    if (mode === "wave" && waveState === "playing") {
+      // Anti-hold Bubble-Pop latching: ONLY a fresh press can latch a pending pop!
+      let best = null;
+      for (let i = 0; i < activeNotes.length; i++) {
+        const n = activeNotes[i];
+        if (n.type !== "pop" || n.state !== "pending") continue;
+        if (Math.abs(songTimeMs - n.startMs) <= 180 && Math.abs(input.pressFloatLane - n.lane) <= 0.55) {
+          if (!best || n.startMs < best.startMs) best = n;
+        }
+      }
+      if (best) {
+        best.state = "latched";
+        best.latchPressId = input.activePressId;
+        best.latchTimeMs = now;
+        input.latchedPopNote = best;
+      }
+    }
   }
 
-  function burst(x, y, color, count) {
+  function endSingPress() {
+    const now = performance.now();
+    if (input.latchedPopNote && input.latchedPopNote.state === "latched") {
+      const n = input.latchedPopNote;
+      const heldMs = now - n.latchTimeMs;
+      if (heldMs <= n.maxReleaseMs) {
+        finalizePop(n, "hit");
+      } else {
+        finalizePop(n, "partial");
+      }
+    }
+    input.latchedPopNote = null;
+  }
+
+  function forceReleaseAll() {
+    if (input.activePointerId !== null) {
+      try { canvas.releasePointerCapture(input.activePointerId); } catch (_err) { /* ignore */ }
+    }
+    input.activePointerId = null;
+    input.pointerSinging = false;
+    input.keySinging = false;
+    studio.dragging = false;
+    studio.dragPointerId = null;
+    if (input.keyRepeatTimer) {
+      window.clearTimeout(input.keyRepeatTimer);
+      window.clearInterval(input.keyRepeatTimer);
+      input.keyRepeatTimer = null;
+    }
+    input.keyHeldDir = 0;
+    endSingPress();
+    updateWhaleSynth(261.63, false, 0);
+  }
+
+  function finalizePop(n, outcome) {
+    if (n.scored) return;
+    n.scored = true;
+    n.state = outcome;
+    const ny = yForLane(n.lane);
+    if (outcome === "hit") {
+      n.credit = 1.0;
+      score += 100;
+      spawnBurst(WHALE_X + 26, ny, LANES[n.lane].color, 10);
+      popup(WHALE_X + 26, ny - 24, "POP!", "#fef08a");
+    } else if (outcome === "partial") {
+      n.credit = 0.25;
+      score += 25;
+      popup(WHALE_X + 26, ny - 24, "Too long!", "#cbd5e1");
+    } else {
+      n.credit = 0;
+      popup(WHALE_X + 20, ny - 24, "Missed", "#fda4af");
+    }
+  }
+
+  function finalizeGlide(n) {
+    if (n.scored) return;
+    n.scored = true;
+    const cov = clamp(n.sungMs / Math.max(1, n.evalDurMs), 0, 1);
+    n.hitRatio = cov;
+    const ny = yForLane(n.lane);
+    if (cov >= 0.75) {
+      n.state = "hit";
+      n.credit = 1.0;
+      score += 120;
+      spawnBurst(WHALE_X + 20, ny, "#fef08a", 12);
+      popup(WHALE_X + 20, ny - 26, "SMOOTH!", "#6ee7b7");
+    } else if (cov >= 0.40) {
+      n.state = "partial";
+      n.credit = cov;
+      score += Math.round(90 * cov);
+      popup(WHALE_X + 20, ny - 26, "Almost!", "#fde68a");
+    } else {
+      n.state = "missed";
+      n.credit = 0;
+    }
+  }
+
+  function spawnBurst(x, y, color, count) {
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const spd = 60 + Math.random() * 140;
-      sparkles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.55, maxLife: 0.55, color });
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 55 + Math.random() * 145;
+      particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 15,
+        life: 0.45 + Math.random() * 0.25, maxLife: 0.7, color
+      });
     }
   }
 
   function popup(x, y, text, color) {
-    popups.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+    popups.push({ x, y, text, color, life: 0.75, maxLife: 0.75 });
   }
 
-  function finishStage() {
-    state = "complete";
-    updateWhaleVoice(261.63, "drift");
-    const acc = hits / Math.max(1, totalGoals);
-    const stars = acc >= 0.78 ? 3 : acc >= 0.48 ? 2 : 1;
-    const prev = saveData.stageStars[String(stageIdx)] || 0;
-    if (stars > prev) saveData.stageStars[String(stageIdx)] = stars;
-
-    const st = STAGES[stageIdx];
-    let unlockedBadge = null;
-    if (st.badge && !saveData.badges.includes(st.badge)) {
-      saveData.badges.push(st.badge);
-      unlockedBadge = BADGES.find((b) => b.id === st.badge);
-    }
-    persistSave();
-    playStageFanfare();
-    updateHud();
-
-    overlayBadge.textContent = "STAGE COMPLETE!";
-    overlayTitle.textContent = st.name;
-    overlayStars.classList.remove("hidden");
-    overlayStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-    overlaySub.textContent = `Score: ${score}  •  Harmony Hits: ${hits}/${totalGoals}`;
-    if (unlockedBadge) {
-      overlayUnlock.classList.remove("hidden");
-      overlayUnlock.textContent = `Badge Unlocked: ${unlockedBadge.title} — ${unlockedBadge.desc}`;
-    } else {
-      overlayUnlock.classList.add("hidden");
-    }
-    overlayPlayBtn.textContent = stageIdx + 1 < STAGES.length ? "Next Stage" : "Play Again";
-    overlay.classList.remove("hidden");
-  }
-
-  function step(dt) {
-    simTime += dt;
-    bubbles.forEach((b) => {
-      b.y -= b.spd * dt;
-      if (b.y < -10) { b.y = LOGICAL_H + 10; b.x = Math.random() * LOGICAL_W; }
+  function buildActiveNotes(song) {
+    const msPerBeat = 60000 / song.bpm;
+    return song.notes.map((raw, idx) => {
+      const next = song.notes[idx + 1];
+      const startMs = raw.beat * msPerBeat;
+      const durMs = raw.durBeats * msPerBeat;
+      const endMs = startMs + durMs;
+      const nextGapMs = next ? (next.beat * msPerBeat - startMs) : 1000;
+      // PM Tweak #1: Breath tail if glide is immediately followed by a pop at endMs!
+      const trimTail = raw.type === "glide" && next && next.type === "pop" && Math.abs(next.beat - (raw.beat + raw.durBeats)) <= 0.05;
+      const tailTrimMs = trimTail ? Math.min(110, durMs * 0.12) : 0;
+      return {
+        id: idx,
+        beat: raw.beat,
+        lane: raw.lane,
+        type: raw.type,
+        durBeats: raw.durBeats,
+        startMs,
+        durMs,
+        endMs,
+        evalDurMs: durMs - tailTrimMs,
+        trimPx: trimTail ? 18 : 0,
+        // PM Tweak #3: Slightly kinder slow-song release cap while still catching holds
+        maxReleaseMs: Math.min(340, Math.max(180, nextGapMs - 25)),
+        state: "pending", // "pending" | "latched" | "hit" | "partial" | "missed"
+        scored: false,
+        sungMs: 0,
+        gapGraceMs: 0,
+        broken: false,
+        credit: 0
+      };
     });
+  }
 
-    for (let i = sparkles.length - 1; i >= 0; i--) {
-      const s = sparkles[i];
-      s.life -= dt;
-      if (s.life <= 0) { sparkles.splice(i, 1); continue; }
-      s.x += s.vx * dt; s.y += s.vy * dt;
-    }
-    for (let i = popups.length - 1; i >= 0; i--) {
-      const p = popups[i];
-      p.life -= dt;
-      p.y -= 32 * dt;
-      if (p.life <= 0) popups.splice(i, 1);
-    }
+  function startSong(idx, isEncore) {
+    songIdx = clamp(idx, 0, SONGS.length - 1);
+    const song = SONGS[songIdx];
+    activeNotes = buildActiveNotes(song);
+    songTimeMs = 0;
+    lastBeatTriggered = -1;
+    score = 0;
+    ribbonTrail = [];
+    particles = [];
+    popups = [];
+    input.latchedPopNote = null;
+    resultModal.classList.add("hidden");
+    songsModal.classList.add("hidden");
+    waveState = isEncore ? "encore" : "playing";
+    // Start Pip gently near song's opening lane!
+    input.targetY = yForLane(song.notes[0].lane);
+    input.whaleY = input.targetY;
+    ensureAudio();
+    updateTopbarUi();
+  }
 
-    if (state !== "playing") {
-      updateWhaleVoice(261.63, "drift");
+  function finishSong() {
+    const wasEncore = waveState === "encore";
+    waveState = "result";
+    updateWhaleSynth(261.63, false, 0);
+
+    if (wasEncore) {
+      // Mood-flip Encore finished: unlock Major vs Minor if prior run had >= 1★!
+      const unlocked = [];
+      if (lastClearInfo && lastClearInfo.stars >= 1 && !saveData.cards.includes("mood")) {
+        saveData.cards.push("mood");
+        persistSave();
+        unlocked.push("Major vs. Minor");
+      }
+      resBadge.textContent = `ENCORE REPLAY • ${saveData.mood === "spooky" ? "☾ SPOOKY" : "☀ SUNNY"}`;
+      resTitle.textContent = saveData.mood === "spooky" ? "Spooky Version!" : "Sunny Version!";
+      resStars.textContent = saveData.mood === "spooky" ? "☾ ☾ ☾" : "☀ ☀ ☀";
+      resSub.textContent = "Notice how E♭, A♭, and B♭ flipped the whole song's mood!";
+      if (unlocked.length) {
+        resUnlocks.classList.remove("hidden");
+        resUnlocks.textContent = `Discovery Card Unlocked: ${unlocked.join(", ")}`;
+      } else {
+        resUnlocks.classList.add("hidden");
+      }
+      const nextMoodLabel = saveData.mood === "spooky" ? "Hear it Sunny! ☀" : "Hear it Spooky! ☾";
+      resFlipBtn.textContent = nextMoodLabel;
+      resRetryBtn.textContent = "Play Song";
+      resNextBtn.textContent = songIdx + 1 < SONGS.length ? "Next Song" : "Play Again";
+      resultModal.classList.remove("hidden");
+      updateTopbarUi();
       return;
     }
 
-    const st = STAGES[stageIdx];
-    scrollX += st.speed * dt;
+    // Standard graded run
+    const total = Math.max(1, activeNotes.length);
+    const totalCredit = activeNotes.reduce((sum, n) => sum + n.credit, 0);
+    const pct = Math.round((totalCredit / total) * 100);
+    const stars = pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 50 ? 1 : 0;
 
-    // Smooth vertical pitch steering
-    if (keys.up) targetY -= 320 * dt;
-    if (keys.down) targetY += 320 * dt;
-    targetY = clamp(targetY, yForLane(7) - 10, yForLane(0) + 10);
-    whaleY += (targetY - whaleY) * Math.min(1, dt * 12);
+    const prevStars = saveData.songStars[SONGS[songIdx].id] || 0;
+    const prevTotalStars = totalStars();
+    const newUnlocks = [];
 
-    const lane = laneForY(whaleY);
-    const scale = currentMood === "sunny" ? SCALE_MAJOR : SCALE_MINOR;
-    const voice = currentVoice();
-    updateWhaleVoice(scale[lane], voice);
-    updateHud();
+    if (stars >= 1) {
+      if (stars > prevStars) saveData.songStars[SONGS[songIdx].id] = stars;
 
-    // Check entities
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      const sx = it.x - scrollX;
-      const sy = yForLane(it.lane);
+      // PM Tweak #2: Staccato card strictly counts "hit" pops only!
+      const pops = activeNotes.filter((n) => n.type === "pop");
+      const popHits = pops.filter((n) => n.state === "hit").length;
+      if (pops.length > 0 && popHits / pops.length >= 0.80 && !saveData.cards.includes("staccato")) {
+        saveData.cards.push("staccato");
+        newUnlocks.push("Staccato (Short Pop)");
+      }
 
-      if (it.type === "octopus") {
-        if (!it.done && Math.abs(sx - WHALE_X) < 58) {
-          if (voice === "loud" && !it.woke) {
-            it.woke = true;
-            it.done = true;
-            playNote(165, 0.25, "sawtooth", 0.08);
-            popup(sx, sy - 42, "ACH-OO!", "#fb7185");
-            burst(sx, sy, "#f472b6", 8);
-          } else if (sx < WHALE_X - 42) {
-            it.done = true;
-            hits += 1;
-            score += 100;
-            playNote(scale[lane], 0.16, "sine", 0.07);
-            popup(WHALE_X, whaleY - 38, "Quiet! (p)", "#34d399");
-          }
+      const glides = activeNotes.filter((n) => n.type === "glide");
+      const avgGlideCov = glides.length > 0
+        ? glides.reduce((s, n) => s + clamp(n.sungMs / Math.max(1, n.evalDurMs), 0, 1), 0) / glides.length
+        : 0;
+      if (glides.length > 0 && avgGlideCov >= 0.75 && !saveData.cards.includes("legato")) {
+        saveData.cards.push("legato");
+        newUnlocks.push("Legato (Smooth Glide)");
+      }
+
+      if ((songIdx === 0 || songIdx === 1) && stars >= 2 && !saveData.cards.includes("contour")) {
+        saveData.cards.push("contour");
+        newUnlocks.push("Pitch Contour");
+      }
+      if ((songIdx === 3 || songIdx === 5) && stars >= 2 && !saveData.cards.includes("steps")) {
+        saveData.cards.push("Steps & Leaps");
+      }
+      if (saveData.mood === "spooky" && !saveData.cards.includes("mood")) {
+        saveData.cards.push("mood");
+        newUnlocks.push("Major vs. Minor");
+      }
+
+      const nextTotalStars = totalStars();
+      COSMETICS.forEach((c) => {
+        if (c.req > 0 && prevTotalStars < c.req && nextTotalStars >= c.req) {
+          newUnlocks.push(`New Look: ${c.name}!`);
         }
-      } else if (it.type === "rock") {
-        if (!it.done && sx <= WHALE_X + 145 && sx >= WHALE_X - 24) {
-          if (voice === "loud") {
-            it.broken = true;
-            it.done = true;
-            hits += 1;
-            score += 120;
-            playNote(scale[Math.min(7, lane + 2)], 0.18, "triangle", 0.11);
-            burst(sx, LOGICAL_H * 0.5, "#fbbf24", 18);
-            popup(sx, 190, "CRACK! (f)", "#fef08a");
-          } else if (sx < WHALE_X + 16) {
-            it.done = true;
-            playNote(140, 0.15, "sine", 0.08);
-            popup(sx, 210, "Bonk!", "#cbd5e1");
+      });
+      persistSave();
+    }
+
+    lastClearInfo = { songIdx, stars, mood: saveData.mood };
+    playResultChime(stars);
+    if (stars >= 2) spawnBurst(400, 220, "#fef08a", 24);
+
+    resBadge.textContent = SONGS[songIdx].title.toUpperCase();
+    resTitle.textContent = stars === 3 ? "Wave Master!" : stars === 2 ? "Great Melody!" : stars === 1 ? "Nice Splash!" : "Try Again!";
+    resStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    resSub.textContent = `${pct}% accuracy • ${score} pts` + (stars === 0 ? " — Sing actively on the glowing notes!" : "");
+    if (newUnlocks.length) {
+      resUnlocks.classList.remove("hidden");
+      resUnlocks.textContent = `Unlocked: ${newUnlocks.join(" • ")}`;
+    } else {
+      resUnlocks.classList.add("hidden");
+    }
+    resFlipBtn.textContent = saveData.mood === "sunny" ? "Hear it Spooky! ☾" : "Hear it Sunny! ☀";
+    resRetryBtn.textContent = stars === 0 ? "Retry Song" : "Retry";
+    resNextBtn.textContent = songIdx + 1 < SONGS.length ? "Next Song" : "Song List";
+    resultModal.classList.remove("hidden");
+    updateTopbarUi();
+  }
+
+  function updateTopbarUi() {
+    modeWaveBtn.classList.toggle("active", mode === "wave");
+    modeWaveBtn.setAttribute("aria-selected", String(mode === "wave"));
+    modeStudioBtn.classList.toggle("active", mode === "studio");
+    modeStudioBtn.setAttribute("aria-selected", String(mode === "studio"));
+
+    const isSpooky = saveData.mood === "spooky";
+    tideBtn.textContent = isSpooky ? "☾ Spooky" : "☀ Sunny";
+    tideBtn.className = "tb-btn " + (isSpooky ? "tide-moon" : "tide-sun");
+    starPill.textContent = `${totalStars()}/18★`;
+    soundBtn.textContent = saveData.muted ? "Muted" : "Sound";
+    soundBtn.setAttribute("aria-pressed", String(!saveData.muted));
+
+    skyPillBar.classList.toggle("hidden", mode !== "wave");
+    studioBar.classList.toggle("hidden", mode !== "studio");
+
+    const playingSong = waveState === "playing" || waveState === "encore";
+    playSongBtn.textContent = playingSong
+      ? (waveState === "encore" ? `♫ ${SONGS[songIdx].title}` : SONGS[songIdx].title)
+      : `▶ Play: ${SONGS[songIdx].title}`;
+    retryInlineBtn.classList.toggle("hidden", !playingSong);
+    livePctChip.classList.toggle("hidden", waveState !== "playing");
+  }
+
+  function toggleMood() {
+    saveData.mood = saveData.mood === "sunny" ? "spooky" : "sunny";
+    persistSave();
+    updateTopbarUi();
+    playMoodFlipChime(saveData.mood);
+  }
+
+  // --- Simulation Step ---
+  function step(dt) {
+    const dtMs = dt * 1000;
+    simTime += dt;
+    squash = Math.max(0, squash - dt * 2.2);
+
+    bubbles.forEach((b) => {
+      b.y -= b.spd * dt;
+      if (b.y < -8) { b.y = LOGICAL_H + 8; b.x = Math.random() * LOGICAL_W; }
+    });
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt;
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pop = popups[i];
+      pop.life -= dt; pop.y -= 28 * dt;
+      if (pop.life <= 0) popups.splice(i, 1);
+    }
+
+    // Fast <=80ms snap toward targetY
+    if (input.snapRemainingMs > 0) {
+      input.snapRemainingMs = Math.max(0, input.snapRemainingMs - dtMs);
+      input.whaleY += (input.targetY - input.whaleY) * Math.min(1, dt * 36);
+    } else {
+      input.whaleY += (input.targetY - input.whaleY) * Math.min(1, dt * 18);
+    }
+
+    if (mode === "studio") {
+      updateWhaleSynth(261.63, false, 0);
+      if (studio.playing) {
+        const stepMs = (60000 / studio.bpm) * 0.5;
+        studio.accMs += dtMs;
+        if (studio.accMs >= stepMs) {
+          studio.accMs -= stepMs;
+          const idx = studio.step;
+          if (idx % 8 === 0) playBeatAccompaniment(0, saveData.mood, studio.bpm);
+          else if (idx % 2 === 0) playBeatAccompaniment((idx / 2) % 4, saveData.mood, studio.bpm);
+
+          const cell = studio.cells[idx];
+          if (cell) {
+            input.targetY = yForLane(cell.lane);
+            input.whaleY = input.targetY;
+            const freq = laneFreq(cell.lane, saveData.mood);
+            if (cell.kind === "pop") {
+              playNoteVoice(currentVoiceIdx, freq, stepMs / 1000 * 0.6, 0.22);
+              spawnBurst(studioColX(idx), yForLane(cell.lane), LANES[cell.lane].color, 5);
+            } else if (cell.kind === "start") {
+              let span = 1;
+              while (idx + span < STUDIO_STEPS && studio.cells[idx + span] && studio.cells[idx + span].kind === "cont") span += 1;
+              playNoteVoice(currentVoiceIdx, freq, (stepMs / 1000) * span * 0.94, 0.22);
+              spawnBurst(studioColX(idx), yForLane(cell.lane), "#fef08a", 6);
+            }
+            squash = 0.22;
           }
+          studio.step = (studio.step + 1) % STUDIO_STEPS;
         }
-      } else if (it.type === "clam") {
-        if (!it.done && Math.abs(sx - WHALE_X) < 52 && Math.abs(sy - whaleY) < 62) {
-          if (voice !== "drift") {
-            it.done = true;
-            hits += 1;
-            score += 90;
-            playNote(scale[it.lane], 0.12, "triangle", 0.11);
-            burst(sx, sy, "#fef08a", 10);
-            popup(sx, sy - 28, "Hop! (•)", "#fde047");
-          }
-        }
-      } else if (it.type === "tunnel") {
-        if (!it.done && WHALE_X >= sx && WHALE_X <= sx + it.len) {
-          if (Math.abs(sy - whaleY) < 56 && voice !== "drift") {
-            it.progress += dt;
-            score += Math.round(60 * dt);
-            if (it.progress >= 0.55) {
-              it.done = true;
-              hits += 1;
-              score += 100;
-              burst(WHALE_X, whaleY, "#67e8f9", 10);
-              popup(WHALE_X, whaleY - 36, "Smooth! (⌒)", "#67e8f9");
+      }
+      return;
+    }
+
+    // --- Wave Run ---
+    const floatLane = floatLaneForY(input.whaleY);
+    const activeSing = isSinging() || waveState === "encore";
+
+    if (waveState === "freeplay") {
+      const f = laneFreq(floatLane, saveData.mood);
+      updateWhaleSynth(f, activeSing, activeSing ? performance.now() - input.pressStartMs : 0);
+      ribbonTrail.push({ x: WHALE_X - 38, y: input.whaleY, color: LANES[Math.round(floatLane)].color, singing: activeSing });
+      ribbonTrail.forEach((pt) => { pt.x -= 170 * dt; });
+      ribbonTrail = ribbonTrail.filter((pt) => pt.x > -20);
+      return;
+    }
+
+    if (waveState === "playing" || waveState === "encore") {
+      const song = SONGS[songIdx];
+      songTimeMs += dtMs;
+      const msPerBeat = 60000 / song.bpm;
+      const curBeat = songTimeMs / msPerBeat;
+
+      // 4/4 Chord Bed & Count-In Ticks
+      const beatInt = Math.floor(curBeat);
+      if (beatInt > lastBeatTriggered && beatInt < song.endBeat) {
+        lastBeatTriggered = beatInt;
+        playBeatAccompaniment(beatInt % 4, saveData.mood, song.bpm);
+      }
+
+      if (waveState === "encore") {
+        // Auto-sing Pip perfectly through the melody in the chosen mood!
+        let encSing = false;
+        for (let i = 0; i < activeNotes.length; i++) {
+          const n = activeNotes[i];
+          if (songTimeMs >= n.startMs && songTimeMs <= n.startMs + (n.type === "pop" ? 180 : n.evalDurMs)) {
+            input.targetY = yForLane(n.lane);
+            encSing = true;
+            if (!n.done) {
+              n.done = true;
+              n.state = "hit";
+              spawnBurst(WHALE_X + 18, yForLane(n.lane), LANES[n.lane].color, 7);
             }
           }
         }
-      } else if (it.type === "ring") {
-        if (!it.done && Math.abs(sx - WHALE_X) < 38 && Math.abs(sy - whaleY) < 46) {
-          it.done = true;
-          hits += 1;
-          score += voice !== "drift" ? 130 : 100;
-          playNote(scale[it.lane], 0.28, "triangle", 0.12);
-          burst(sx, sy, "#67e8f9", 12);
-          const names = currentMood === "sunny" ? NOTE_NAMES_MAJ : NOTE_NAMES_MIN;
-          popup(sx, sy - 30, `♪ ${names[it.lane]}!`, "#fef08a");
-        }
-      } else if (it.type === "mood") {
-        if (!it.done && Math.abs(sx - WHALE_X) < 62) {
-          it.done = true;
-          currentMood = it.mood;
-          score += 50;
-          playMoodArpeggio(it.mood);
-          burst(sx, 250, it.mood === "sunny" ? "#fbbf24" : "#a78bfa", 18);
-          popup(sx, 165, it.mood === "sunny" ? "☀ SUNNY!" : "☾ SPOOKY!", it.mood === "sunny" ? "#fef08a" : "#ddd6fe");
-        }
-      } else if (it.type === "critter") {
-        if (!it.done && sx < WHALE_X + 26 && sx > WHALE_X - 40) {
-          it.done = true;
-          if (currentMood === it.mood) {
-            hits += 1;
-            score += 140;
-            playMoodArpeggio(it.mood);
-            burst(sx, sy, it.mood === "sunny" ? "#fbbf24" : "#c4b5fd", 14);
-            popup(sx, sy - 34, "YAY! MATCH!", "#34d399");
+        const encFreq = laneFreq(floatLaneForY(input.whaleY), saveData.mood);
+        updateWhaleSynth(encFreq, encSing, encSing ? 220 : 0);
+        ribbonTrail.push({ x: WHALE_X - 38, y: input.whaleY, color: LANES[Math.round(floatLaneForY(input.whaleY))].color, singing: encSing });
+        ribbonTrail.forEach((pt) => { pt.x -= (PX_PER_BEAT / msPerBeat) * 1000 * dt; });
+        ribbonTrail = ribbonTrail.filter((pt) => pt.x > -20);
+      } else {
+        // Active graded play
+        const f = laneFreq(floatLane, saveData.mood);
+        updateWhaleSynth(f, isSinging(), isSinging() ? performance.now() - input.pressStartMs : 0);
+        ribbonTrail.push({ x: WHALE_X - 38, y: input.whaleY, color: LANES[Math.round(floatLane)].color, singing: isSinging() });
+        ribbonTrail.forEach((pt) => { pt.x -= (PX_PER_BEAT / msPerBeat) * 1000 * dt; });
+        ribbonTrail = ribbonTrail.filter((pt) => pt.x > -20);
+
+        const nowMs = performance.now();
+        for (let i = 0; i < activeNotes.length; i++) {
+          const n = activeNotes[i];
+          if (n.scored) continue;
+
+          if (n.type === "pop") {
+            if (n.state === "latched") {
+              if (nowMs - n.latchTimeMs > n.maxReleaseMs) {
+                finalizePop(n, "partial");
+                if (input.latchedPopNote === n) input.latchedPopNote = null;
+              }
+            } else if (songTimeMs > n.startMs + 180) {
+              finalizePop(n, "missed");
+            }
           } else {
-            popup(sx, sy - 34, `Wanted ${it.mood === "sunny" ? "☀" : "☾"}!`, "#fb7185");
+            // Wave-Glide
+            if (songTimeMs >= n.startMs && songTimeMs <= n.startMs + n.evalDurMs) {
+              if (isSinging() && Math.abs(floatLane - n.lane) <= 0.55) {
+                n.sungMs += dtMs;
+                n.gapGraceMs = 0;
+                n.broken = false;
+              } else {
+                n.gapGraceMs += dtMs;
+                if (n.gapGraceMs > 75) {
+                  n.broken = true;
+                }
+              }
+            } else if (songTimeMs > n.endMs) {
+              finalizeGlide(n);
+            }
           }
         }
-      }
-    }
 
-    if (scrollX >= stageLen - WHALE_X) {
-      finishStage();
+        const totalCredit = activeNotes.reduce((s, n) => s + n.credit, 0);
+        const pct = Math.round((totalCredit / Math.max(1, activeNotes.length)) * 100);
+        livePctChip.textContent = `${pct}%`;
+      }
+
+      if (curBeat >= song.endBeat + 0.8) {
+        finishSong();
+      }
     }
   }
 
-  function drawWhale(voice, lane) {
-    ctx.save();
-    ctx.translate(WHALE_X, whaleY);
+  // --- Studio Canvas Helpers ---
+  function studioGridRect() {
+    return { x: 64, y: 80, w: LOGICAL_W - 84, h: LANE_COUNT * LANE_STEP };
+  }
 
-    // Visual sonic rings (critical for muted Chromebooks!)
-    if (voice === "soft") {
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.arc(38, 2, 28 + Math.sin(simTime * 10) * 4, -0.7, 0.7);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (voice === "loud") {
-      for (let i = 0; i < 3; i++) {
-        const rad = 42 + i * 24 + ((simTime * 90) % 24);
-        ctx.strokeStyle = `rgba(254, 240, 138, ${0.9 - i * 0.24})`;
-        ctx.lineWidth = 5 - i;
+  function studioColX(col) {
+    const r = studioGridRect();
+    return r.x + (col + 0.5) * (r.w / STUDIO_STEPS);
+  }
+
+  function drawPip(x, y, laneColor, singing, isGhost) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (isGhost) ctx.globalAlpha = 0.36;
+
+    const sq = isGhost ? 0 : squash;
+    ctx.scale(1 + sq * 0.35, 1 - sq * 0.25);
+
+    // Sonic sonar rings when singing
+    if (singing && !isGhost) {
+      for (let i = 0; i < 2; i++) {
+        ctx.strokeStyle = i === 0 ? "rgba(254,240,138,0.8)" : laneColor;
+        ctx.lineWidth = 3 - i;
         ctx.beginPath();
-        ctx.arc(34, 0, rad, -0.75, 0.75);
+        ctx.arc(38, 0, 22 + i * 16 + ((simTime * 55) % 14), -0.65, 0.65);
         ctx.stroke();
       }
     }
 
-    const tilt = clamp((targetY - whaleY) * 0.008, -0.25, 0.25);
-    ctx.rotate(tilt);
-
-    // Tail
-    const tailWag = Math.sin(simTime * 9) * 5;
-    ctx.fillStyle = "#0ea5e9";
-    ctx.strokeStyle = "#082f49";
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(-42, 0);
-    ctx.lineTo(-68, -18 + tailWag);
-    ctx.lineTo(-68, 18 + tailWag);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Body
-    ctx.fillStyle = "#38bdf8";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 46, 30, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-
-    // Belly
-    ctx.fillStyle = "#e0f2fe";
-    ctx.beginPath();
-    ctx.ellipse(4, 13, 30, 12, 0, 0, Math.PI);
-    ctx.fill();
-
-    // Cheek
-    ctx.fillStyle = "rgba(251, 113, 133, 0.6)";
-    ctx.beginPath(); ctx.arc(16, 6, 5.5, 0, Math.PI * 2); ctx.fill();
-
-    // Eye
-    ctx.fillStyle = "#082f49";
-    if (voice === "soft") {
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(22, -4, 4, Math.PI, 0); ctx.stroke();
+    // Tail (Aurora cosmetic!)
+    const wag = Math.sin(simTime * (singing ? 12 : 6)) * 4;
+    if (saveData.cosmetic === "aurora" && !isGhost) {
+      const tg = ctx.createLinearGradient(-72, -16, -34, 16);
+      tg.addColorStop(0, "#f472b6"); tg.addColorStop(0.5, "#facc15"); tg.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = tg;
     } else {
-      ctx.beginPath(); ctx.arc(22, -5, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(20.5, -6.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isGhost ? "#bae6fd" : "#0ea5e9";
     }
+    ctx.strokeStyle = "#082f49"; ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(-36, 0); ctx.lineTo(-62, -15 + wag); ctx.lineTo(-62, 15 + wag); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Whale Body
+    ctx.fillStyle = isGhost ? "#e0f2fe" : "#38bdf8";
+    ctx.beginPath(); ctx.ellipse(0, 0, 40, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath(); ctx.ellipse(3, 10, 25, 10, 0, 0, Math.PI); ctx.fill();
+
+    // Eye & Blush
+    ctx.fillStyle = "rgba(251,113,133,0.55)";
+    ctx.beginPath(); ctx.arc(14, 5, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#082f49";
+    ctx.beginPath(); ctx.arc(20, -5, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(18.5, -6.5, 1.5, 0, Math.PI * 2); ctx.fill();
 
     // Mouth
-    if (voice === "loud") {
+    if (singing) {
       ctx.fillStyle = "#881337";
-      ctx.beginPath(); ctx.ellipse(35, 5, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
-    } else if (voice === "soft") {
-      ctx.fillStyle = "#082f49";
-      ctx.beginPath(); ctx.arc(36, 4, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(31, 4, 7.5, 9, 0, 0, Math.PI * 2); ctx.fill();
+      // Blowhole spout note
+      ctx.fillStyle = saveData.cosmetic === "crown" ? "#fde047" : "#e0f2fe";
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(saveData.cosmetic === "crown" ? "★" : "♪", -4, -36 - (simTime * 18) % 10);
     } else {
-      ctx.strokeStyle = "#082f49";
-      ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(31, 3, 8, 0.1 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.strokeStyle = "#082f49"; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(27, 2, 6.5, 0.1 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     }
 
-    // Pitch note tag floating above Pip
-    const names = currentMood === "sunny" ? NOTE_NAMES_MAJ : NOTE_NAMES_MIN;
-    ctx.fillStyle = "rgba(8,47,73,0.72)";
-    ctx.beginPath(); ctx.roundRect(-18, -52, 36, 18, 9); ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.font = "800 11px ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(names[lane], 0, -43);
+    // Cosmetics
+    if (!isGhost && saveData.cosmetic === "pirate") {
+      ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-22, -20); ctx.lineTo(-4, -40); ctx.lineTo(18, -20); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef08a"; ctx.font = "900 11px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("♪", -2, -24);
+    } else if (!isGhost && saveData.cosmetic === "crown") {
+      ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#78350f"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-14, -20); ctx.lineTo(-10, -36); ctx.lineTo(0, -27); ctx.lineTo(10, -36); ctx.lineTo(14, -20);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
 
     ctx.restore();
   }
 
   function render() {
-    // Ocean background shifts smoothly between Sunny Aqua-Gold & Spooky Twilight-Lavender!
+    const isSpooky = saveData.mood === "spooky";
     const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-    if (currentMood === "sunny") {
-      bg.addColorStop(0, "#0891b2");
-      bg.addColorStop(0.55, "#0e7490");
-      bg.addColorStop(1, "#155e75");
+    if (isSpooky) {
+      bg.addColorStop(0, "#312e81"); bg.addColorStop(0.55, "#4c1d95"); bg.addColorStop(1, "#1e1b4b");
     } else {
-      bg.addColorStop(0, "#312e81");
-      bg.addColorStop(0.55, "#4c1d95");
-      bg.addColorStop(1, "#1e1b4b");
+      bg.addColorStop(0, "#0ea5e9"); bg.addColorStop(0.55, "#0284c7"); bg.addColorStop(1, "#0f766e");
     }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // Subtle light shafts
-    ctx.fillStyle = currentMood === "sunny" ? "rgba(254,240,138,0.12)" : "rgba(196,181,253,0.1)";
+    // Sunbeams or lavender moonbeams
+    ctx.fillStyle = isSpooky ? "rgba(196,181,253,0.1)" : "rgba(254,240,138,0.13)";
     for (let i = 0; i < 3; i++) {
-      const rx = ((i * 310 - scrollX * 0.12) % 960 + 960) % 960 - 80;
-      ctx.beginPath();
-      ctx.moveTo(rx, 0); ctx.lineTo(rx + 90, 0); ctx.lineTo(rx + 30, LOGICAL_H); ctx.lineTo(rx - 60, LOGICAL_H);
-      ctx.closePath(); ctx.fill();
+      const rx = 80 + i * 250 + Math.sin(simTime * 0.6 + i) * 20;
+      ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + 85, 0); ctx.lineTo(rx + 25, LOGICAL_H); ctx.lineTo(rx - 55, LOGICAL_H); ctx.closePath(); ctx.fill();
     }
 
-    // Subtle Pitch Current Lines (or full 5-Line Treble Staff if toggled!)
+    // 8 Boomwhacker Pitch Lanes + Moon-Tint on E/A/B!
+    const floatLane = floatLaneForY(input.whaleY);
+    const activeSet = (mode === "wave" && (waveState === "playing" || waveState === "encore"))
+      ? new Set(SONGS[songIdx].activeLanes)
+      : null;
+
     for (let l = 0; l < LANE_COUNT; l++) {
+      const lane = LANES[l];
       const y = yForLane(l);
-      if (saveData.showStaff) {
-        // Treble lines E4(2), G4(4), B4(6) + extended guide lines
-        const isLine = l === 2 || l === 4 || l === 6 || l === 0 || l === 7;
-        ctx.strokeStyle = isLine ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.08)";
-        ctx.lineWidth = isLine ? 2 : 1;
-      } else {
-        ctx.strokeStyle = "rgba(186,230,253,0.13)";
-        ctx.lineWidth = 1.5;
+      const isDim = activeSet && !activeSet.has(l);
+      const isHere = Math.round(floatLane) === l && (isSinging() || mode === "wave");
+
+      ctx.save();
+      ctx.globalAlpha = isDim ? 0.22 : 1;
+      ctx.fillStyle = lane.color;
+      ctx.globalAlpha *= isHere && isSinging() ? 0.34 : 0.14;
+      ctx.fillRect(0, y - 18, LOGICAL_W, 36);
+
+      if (isSpooky && lane.bends) {
+        ctx.globalAlpha = isDim ? 0.18 : 0.28;
+        ctx.fillStyle = "#a78bfa";
+        ctx.fillRect(0, y - 18, LOGICAL_W, 36);
+        ctx.strokeStyle = "#ddd6fe";
+        ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(46, y - 18); ctx.lineTo(LOGICAL_W, y - 18); ctx.moveTo(46, y + 18); ctx.lineTo(LOGICAL_W, y + 18); ctx.stroke();
+        ctx.setLineDash([]);
       }
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke();
-    }
-    if (saveData.showStaff) {
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      ctx.font = "900 72px serif";
-      ctx.fillText("𝄞", 16, 305);
+
+      // Left-edge compact pill label
+      ctx.globalAlpha = isDim ? 0.32 : 1;
+      ctx.fillStyle = isSpooky && lane.bends ? "#7c3aed" : lane.color;
+      ctx.beginPath(); ctx.roundRect(8, y - 13, isSpooky && lane.bends ? 46 : 34, 26, 8); ctx.fill();
+      ctx.fillStyle = isSpooky && lane.bends ? "#fef3c7" : "#082f49";
+      ctx.font = "900 12px ui-monospace, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(isSpooky && lane.bends ? `${lane.minName}☾` : lane.name, isSpooky && lane.bends ? 31 : 25, y + 0.5);
+      ctx.restore();
     }
 
     // Bubbles
-    ctx.strokeStyle = "rgba(224,242,254,0.35)";
-    ctx.lineWidth = 1.5;
-    bubbles.forEach((b) => {
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(224,242,254,0.28)"; ctx.lineWidth = 1.5;
+    bubbles.forEach((b) => { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke(); });
+
+    // Sandy Floor + Cute Smiling/Spooky Reef Corals
+    ctx.fillStyle = isSpooky ? "#3730a3" : "#fde68a";
+    ctx.beginPath(); ctx.moveTo(0, LOGICAL_H);
+    for (let x = 0; x <= LOGICAL_W; x += 40) ctx.lineTo(x, 444 + Math.sin(x * 0.025 + simTime) * 6);
+    ctx.lineTo(LOGICAL_W, LOGICAL_H); ctx.closePath(); ctx.fill();
+
+    // Cute goofy coral friends
+    [95, 360, 665].forEach((cx, i) => {
+      const sway = Math.sin(simTime * 2.4 + i) * 4;
+      ctx.fillStyle = isSpooky ? "#a78bfa" : (i === 1 ? "#4ade80" : "#fb7185");
+      ctx.beginPath(); ctx.arc(cx + sway, 446, 20, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = isSpooky ? "#fef08a" : "#082f49";
+      ctx.beginPath(); ctx.arc(cx + sway - 6, 439, 3, 0, Math.PI * 2); ctx.arc(cx + sway + 6, 439, 3, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Sandy Reef Floor
-    ctx.fillStyle = currentMood === "sunny" ? "#fde68a" : "#4338ca";
-    ctx.beginPath();
-    ctx.moveTo(0, LOGICAL_H);
-    for (let x = 0; x <= LOGICAL_W; x += 40) {
-      ctx.lineTo(x, 444 + Math.sin((x + scrollX * 0.6) * 0.025) * 10);
+    if (mode === "studio") {
+      renderStudioGrid();
+      drawPip(studioColX(studio.step) - 34, input.whaleY, LANES[Math.round(floatLane)].color, studio.playing, false);
+    } else {
+      renderWaveRun(floatLane);
     }
-    ctx.lineTo(LOGICAL_W, LOGICAL_H);
-    ctx.closePath();
-    ctx.fill();
 
-    // Draw stage items
-    items.forEach((it) => {
-      const sx = it.x - scrollX;
-      if (sx < -360 || sx > LOGICAL_W + 180) return;
-      const sy = yForLane(it.lane);
-
-      if (it.type === "octopus") {
-        // Quiet whisper zone ring
-        ctx.save();
-        ctx.setLineDash([7, 6]);
-        ctx.strokeStyle = it.woke ? "#fb7185" : "rgba(52, 211, 153, 0.72)";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(sx, sy, 60, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = it.woke ? "#f43f5e" : "#c084fc";
-        ctx.strokeStyle = "#3b0764";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(sx, sy, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Eyes
-        ctx.strokeStyle = "#3b0764"; ctx.lineWidth = 3;
-        if (it.woke) {
-          ctx.fillStyle = "#fff";
-          ctx.beginPath(); ctx.arc(sx - 9, sy - 4, 6, 0, Math.PI * 2); ctx.arc(sx + 9, sy - 4, 6, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#000";
-          ctx.beginPath(); ctx.arc(sx - 9, sy - 4, 2.5, 0, Math.PI * 2); ctx.arc(sx + 9, sy - 4, 2.5, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.beginPath(); ctx.arc(sx - 9, sy - 2, 5, 0, Math.PI); ctx.stroke();
-          ctx.beginPath(); ctx.arc(sx + 9, sy - 2, 5, 0, Math.PI); ctx.stroke();
-          ctx.fillStyle = "#fef08a";
-          ctx.font = "900 13px ui-monospace, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText("p • zZz", sx, sy - 38);
-        }
-        ctx.restore();
-      } else if (it.type === "rock" && !it.broken) {
-        ctx.save();
-        ctx.fillStyle = "#64748b";
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.roundRect(sx - 24, 68, 48, 372, 16); ctx.fill(); ctx.stroke();
-        // Golden crack lines + (f) icon
-        ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(sx - 12, 195); ctx.lineTo(sx + 4, 232); ctx.lineTo(sx - 8, 270); ctx.lineTo(sx + 10, 305); ctx.stroke();
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath(); ctx.arc(sx, 250, 18, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#451a03";
-        ctx.font = "italic 900 20px serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("f", sx, 251);
-        ctx.restore();
-      } else if (it.type === "clam" && !it.done) {
-        ctx.save();
-        ctx.fillStyle = "#fda4af";
-        ctx.strokeStyle = "#881337";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fef9c3";
-        ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#881337";
-        ctx.font = "900 13px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("• TAP", sx, sy - 28);
-        ctx.restore();
-      } else if (it.type === "tunnel") {
-        ctx.save();
-        ctx.fillStyle = it.done ? "rgba(52,211,153,0.34)" : "rgba(103,232,249,0.28)";
-        ctx.strokeStyle = it.done ? "#34d399" : "#67e8f9";
-        ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.roundRect(sx, sy - 26, it.len, 52, 26); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#e0f2fe";
-        ctx.font = "800 13px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("⌒ HOLD", sx + it.len / 2, sy + 4);
-        ctx.restore();
-      } else if (it.type === "ring") {
-        ctx.save();
-        ctx.strokeStyle = it.done ? "#34d399" : "#fef08a";
-        ctx.lineWidth = it.done ? 5 : 6;
-        ctx.beginPath(); ctx.ellipse(sx, sy, 14, 34, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = "800 13px ui-monospace, monospace";
-        ctx.textAlign = "center";
-        const names = currentMood === "sunny" ? NOTE_NAMES_MAJ : NOTE_NAMES_MIN;
-        ctx.fillText(names[it.lane], sx, sy - 42);
-        ctx.restore();
-      } else if (it.type === "mood" && !it.done) {
-        ctx.save();
-        ctx.fillStyle = it.mood === "sunny" ? "#fbbf24" : "#8b5cf6";
-        ctx.strokeStyle = it.mood === "sunny" ? "#78350f" : "#ddd6fe";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(sx, 250, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = it.mood === "sunny" ? "#451a03" : "#fef3c7";
-        ctx.font = "900 32px system-ui, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(it.mood === "sunny" ? "☀" : "☾", sx, 251);
-        ctx.restore();
-      } else if (it.type === "critter") {
-        ctx.save();
-        ctx.fillStyle = it.mood === "sunny" ? "#fb923c" : "#a78bfa";
-        ctx.strokeStyle = "#1e1b4b";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.font = "900 22px system-ui, sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(it.mood === "sunny" ? "☀" : "☾", sx, sy + 1);
-        ctx.restore();
-      }
-    });
-
-    // Draw Whale Hero
-    drawWhale(currentVoice(), laneForY(whaleY));
-
-    // Sparkles & Popups
-    sparkles.forEach((s) => {
-      ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
-      ctx.fillStyle = s.color;
-      ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    // Particles & Popups
+    particles.forEach((p) => {
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
 
-    popups.forEach((p) => {
+    popups.forEach((pop) => {
       ctx.save();
-      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
-      ctx.font = "900 18px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.strokeStyle = "#082f49";
-      ctx.lineWidth = 4;
-      ctx.strokeText(p.text, p.x, p.y);
-      ctx.fillStyle = p.color;
-      ctx.fillText(p.text, p.x, p.y);
+      ctx.globalAlpha = clamp(pop.life / pop.maxLife, 0, 1);
+      ctx.font = "900 17px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.strokeStyle = "#082f49"; ctx.lineWidth = 4;
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
       ctx.restore();
     });
   }
 
-  function renderMap() {
-    mapContent.innerHTML = "";
-    const groups = [
-      { ch: 1, title: "Chapter 1 — Quiet Caves (Whisper p, Loud f, Short & Smooth)" },
-      { ch: 2, title: "Chapter 2 — Singing Currents (High & Low Pitch)" },
-      { ch: 3, title: "Chapter 3 — Mood Lagoon (Sunny Major & Spooky Minor)" },
-      { ch: 4, title: "Finale — Reef Encore" }
-    ];
-    groups.forEach((g) => {
-      const wrap = document.createElement("div");
-      wrap.className = "chapter-group";
-      const h3 = document.createElement("h3");
-      h3.textContent = g.title;
-      const grid = document.createElement("div");
-      grid.className = "chapter-grid";
+  function renderStudioGrid() {
+    const r = studioGridRect();
+    const colW = r.w / STUDIO_STEPS;
 
-      STAGES.forEach((st, idx) => {
-        if (st.ch !== g.ch) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "lvl-btn" + (idx === stageIdx ? " active" : "") + (g.ch === 4 ? " encore" : "");
-        const earned = saveData.stageStars[String(idx)] || 0;
-        btn.innerHTML = `<strong>${st.name}</strong><span>${"★".repeat(earned)}${"☆".repeat(3 - earned)}</span>`;
-        btn.addEventListener("click", () => loadStage(idx, true));
-        grid.appendChild(btn);
+    // Beat grid lines
+    for (let c = 0; c <= STUDIO_STEPS; c++) {
+      const x = r.x + c * colW;
+      ctx.strokeStyle = c % 4 === 0 ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = c % 4 === 0 ? 2.5 : 1;
+      ctx.beginPath(); ctx.moveTo(x, r.y - 18); ctx.lineTo(x, r.y + r.h - 24); ctx.stroke();
+    }
+
+    // Playhead beam
+    if (studio.playing) {
+      const px = r.x + studio.step * colW;
+      ctx.fillStyle = "rgba(254, 240, 138, 0.2)";
+      ctx.fillRect(px, r.y - 18, colW, r.h - 6);
+    }
+
+    // Painted Pops & Connected Glides
+    for (let c = 0; c < STUDIO_STEPS; c++) {
+      const cell = studio.cells[c];
+      if (!cell) continue;
+      const cx = studioColX(c);
+      const cy = yForLane(cell.lane);
+      const col = LANES[cell.lane].color;
+
+      if (cell.kind === "cont" && c > 0 && studio.cells[c - 1]) {
+        const prev = studio.cells[c - 1];
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 22;
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(studioColX(c - 1), yForLane(prev.lane)); ctx.lineTo(cx, cy); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(studioColX(c - 1), yForLane(prev.lane)); ctx.lineTo(cx, cy); ctx.stroke();
+      }
+      ctx.fillStyle = col;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell.kind === "pop" ? 13 : 11, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function renderWaveRun(floatLane) {
+    // Live Singing Ribbon Trail behind Pip
+    if (ribbonTrail.length > 1) {
+      for (let i = 1; i < ribbonTrail.length; i++) {
+        const a = ribbonTrail[i - 1], b = ribbonTrail[i];
+        if (!a.singing || !b.singing) continue;
+        ctx.strokeStyle = saveData.cosmetic === "aurora"
+          ? `hsl(${(simTime * 120 + i * 10) % 360}, 95%, 70%)`
+          : b.color;
+        ctx.lineWidth = 10; ctx.lineCap = "round";
+        ctx.globalAlpha = clamp(i / ribbonTrail.length, 0.2, 0.9);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (waveState === "playing" || waveState === "encore") {
+      const song = SONGS[songIdx];
+      const msPerBeat = 60000 / song.bpm;
+      const curBeat = songTimeMs / msPerBeat;
+
+      // Drifting 4/4 beat bars
+      const firstBeat = Math.floor(curBeat - 2);
+      const lastBeat = Math.ceil(curBeat + 6);
+      for (let b = firstBeat; b <= lastBeat; b++) {
+        const bx = WHALE_X + (b - curBeat) * PX_PER_BEAT;
+        if (bx < 45 || bx > LOGICAL_W) continue;
+        ctx.strokeStyle = b % 4 === 0 ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.12)";
+        ctx.lineWidth = b % 4 === 0 ? 2.5 : 1;
+        ctx.beginPath(); ctx.moveTo(bx, 66); ctx.lineTo(bx, 424); ctx.stroke();
+      }
+
+      // Upcoming count-in indicator (3... 2... 1...)
+      if (curBeat < song.leadInBeats) {
+        const count = Math.ceil(song.leadInBeats - curBeat);
+        if (count >= 1 && count <= 3) {
+          ctx.fillStyle = "rgba(254,240,138,0.92)";
+          ctx.font = "900 42px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(String(count), WHALE_X + 185, 252);
+        }
+      }
+
+      // Draw notes + Ghost-Pip guide position
+      let ghostY = input.whaleY;
+      const ghostBeat = curBeat + 1.5;
+
+      activeNotes.forEach((n) => {
+        const xStart = WHALE_X + (n.beat - curBeat) * PX_PER_BEAT;
+        const y = yForLane(n.lane);
+        const col = LANES[n.lane].color;
+
+        if (ghostBeat >= n.beat && ghostBeat <= n.beat + n.durBeats) {
+          ghostY = y;
+        }
+
+        if (xStart > LOGICAL_W + 60 || xStart + n.durBeats * PX_PER_BEAT < 20) return;
+
+        if (n.type === "pop") {
+          const near = Math.abs(songTimeMs - n.startMs) <= 180 && n.state === "pending";
+          if (near) {
+            ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(xStart, y, 24 + Math.sin(simTime * 18) * 3, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.save();
+          ctx.globalAlpha = n.state === "hit" ? 0.25 : n.state === "missed" ? 0.45 : 1;
+          ctx.fillStyle = n.state === "partial" ? "#cbd5e1" : col;
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(xStart, y, n.state === "partial" ? 13 : 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.beginPath(); ctx.arc(xStart - 5, y - 5, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // Wave-Glide tube (with breath-tail trim when followed by pop!)
+          const w = Math.max(24, n.durBeats * PX_PER_BEAT - n.trimPx);
+          const cov = clamp(n.sungMs / Math.max(1, n.evalDurMs), 0, 1);
+          ctx.save();
+          ctx.globalAlpha = n.state === "missed" ? 0.42 : n.broken ? 0.65 : 0.92;
+          ctx.fillStyle = col;
+          ctx.strokeStyle = n.broken ? "#fb7185" : "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(xStart, y - 15, w, 30, 15); ctx.fill(); ctx.stroke();
+
+          // Live cream-gold fill progress bar inside tube
+          if (cov > 0) {
+            ctx.fillStyle = "rgba(254, 240, 138, 0.78)";
+            ctx.beginPath(); ctx.roundRect(xStart + 3, y - 11, Math.max(8, (w - 6) * cov), 22, 11); ctx.fill();
+          }
+
+          // Subtle rightward chevrons
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.font = "900 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("›  ›", xStart + w / 2, y);
+          ctx.restore();
+        }
       });
 
-      wrap.append(h3, grid);
-      mapContent.appendChild(wrap);
+      // Ghost-Pip echo preview riding 1.5 beats ahead!
+      drawPip(WHALE_X + 1.5 * PX_PER_BEAT, ghostY, "#bae6fd", curBeat >= 2.5, true);
+
+      // Off-pitch ↑ / ↓ directional arrow cue (muted Chromebook support!)
+      if (waveState === "playing") {
+        const focus = activeNotes.find((n) => !n.scored && songTimeMs >= n.startMs - 320 && songTimeMs <= n.endMs);
+        if (focus && Math.abs(floatLane - focus.lane) > 0.55) {
+          const arrow = focus.lane > floatLane ? "↑" : "↓";
+          const ay = focus.lane > floatLane ? input.whaleY - 46 : input.whaleY + 46;
+          ctx.fillStyle = "#fef08a";
+          ctx.strokeStyle = "#082f49"; ctx.lineWidth = 4;
+          ctx.font = "900 28px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.strokeText(arrow, WHALE_X, ay);
+          ctx.fillText(arrow, WHALE_X, ay);
+        }
+      }
+    }
+
+    // Playable Pip Hero
+    drawPip(WHALE_X, input.whaleY, LANES[Math.round(floatLane)].color, isSinging() || (waveState === "encore"), false);
+
+    // Subtle Frame-1 invite text above sand (never blocks lanes!)
+    if (waveState === "freeplay" && !isSinging()) {
+      ctx.fillStyle = "rgba(254, 249, 195, 0.9)";
+      ctx.font = "800 14px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Tap & drag anywhere on the ocean to sing — or hit ▶ Play above!", LOGICAL_W / 2, 474);
+    }
+  }
+
+  // --- Drawer Renderers ---
+  function renderSongsDrawer() {
+    songsGrid.innerHTML = "";
+    SONGS.forEach((s, idx) => {
+      const earned = saveData.songStars[s.id] || 0;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "song-btn" + (idx === songIdx ? " active" : "");
+      btn.innerHTML = `<strong>${s.title}</strong><span>${"★".repeat(earned)}${"☆".repeat(3 - earned)}</span>`;
+      btn.addEventListener("click", () => { btn.blur(); startSong(idx, false); });
+      songsGrid.appendChild(btn);
+    });
+
+    const stars = totalStars();
+    cosmeticsGrid.innerHTML = "";
+    COSMETICS.filter((c) => c.id !== "none").forEach((c) => {
+      const unlocked = stars >= c.req;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.disabled = !unlocked;
+      btn.className = "cos-btn" + (saveData.cosmetic === c.id ? " active" : "");
+      btn.innerHTML = `<strong>${unlocked ? c.name : `🔒 ${c.name}`}</strong><span>${unlocked ? (saveData.cosmetic === c.id ? "Equipped" : "Tap to wear") : `${c.req}★ needed`}</span>`;
+      btn.addEventListener("click", () => {
+        saveData.cosmetic = saveData.cosmetic === c.id ? "none" : c.id;
+        persistSave();
+        renderSongsDrawer();
+        btn.blur();
+      });
+      cosmeticsGrid.appendChild(btn);
+    });
+
+    cardsGrid.innerHTML = "";
+    DISCOVERY_CARDS.forEach((card) => {
+      const got = saveData.cards.includes(card.id);
+      const el = document.createElement("div");
+      el.className = "dcard" + (got ? "" : " locked");
+      el.innerHTML = `<strong>${got ? "🏅 " : "🔒 "}${card.title}</strong>${got ? card.desc : "Keep singing to discover!"}`;
+      cardsGrid.appendChild(el);
     });
   }
 
-  function renderBadges() {
-    badgesGrid.innerHTML = "";
-    BADGES.forEach((b) => {
-      const got = saveData.badges.includes(b.id);
-      const card = document.createElement("div");
-      card.className = "badge-card" + (got ? "" : " locked");
-      card.innerHTML = `<strong>${got ? "🏅 " : "🔒 "}${b.title}</strong><span>${got ? b.desc : `Clear Stage ${b.stageIdx + 1} to unlock!`}</span>`;
-      badgesGrid.appendChild(card);
-    });
-  }
-
-  // Pointer steering on ocean canvas (accounting for object-fit: contain)
-  function updateTargetFromClientY(clientY) {
+  // --- Coordinate Mapping ---
+  function clientToLogical(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min(rect.width / LOGICAL_W, rect.height / LOGICAL_H);
+    const drawW = LOGICAL_W * scale;
     const drawH = LOGICAL_H * scale;
-    const offY = rect.top + (rect.height - drawH) / 2;
-    targetY = clamp((clientY - offY) / scale, yForLane(7) - 10, yForLane(0) + 10);
+    return {
+      x: (clientX - (rect.left + (rect.width - drawW) / 2)) / scale,
+      y: (clientY - (rect.top + (rect.height - drawH) / 2)) / scale
+    };
   }
 
-  canvas.addEventListener("pointerdown", (e) => { dragActive = true; ensureAudio(); updateTargetFromClientY(e.clientY); });
-  canvas.addEventListener("pointermove", (e) => { if (dragActive || e.pointerType === "mouse") updateTargetFromClientY(e.clientY); });
-  window.addEventListener("pointerup", () => { dragActive = false; });
+  function studioCellAt(lx, ly) {
+    const r = studioGridRect();
+    if (lx < r.x || lx > r.x + r.w || ly < TOP_Y - 24 || ly > yForLane(0) + 24) return null;
+    const col = clamp(Math.floor(((lx - r.x) / r.w) * STUDIO_STEPS), 0, STUDIO_STEPS - 1);
+    const lane = Math.round(floatLaneForY(ly));
+    return { col, lane };
+  }
 
-  softBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); btnSoft = true; });
-  window.addEventListener("pointerup", () => { btnSoft = false; btnLoud = false; });
-  softBtn.addEventListener("pointerleave", () => { btnSoft = false; });
+  // --- Canvas Pointer Events (STRICT pointerId capture + NO unpressed hover!) ---
+  canvas.addEventListener("pointerdown", (e) => {
+    blurActiveControl();
+    e.preventDefault();
+    const pt = clientToLogical(e.clientX, e.clientY);
 
-  loudBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); ensureAudio(); btnLoud = true; });
-  loudBtn.addEventListener("pointerleave", () => { btnLoud = false; });
+    if (mode === "studio") {
+      const cell = studioCellAt(pt.x, pt.y);
+      if (!cell) return;
+      if (studio.dragPointerId !== null) return;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      studio.dragPointerId = e.pointerId;
+      studio.dragging = true;
+      studio.lastCol = cell.col;
 
-  // Keyboard
+      const existing = studio.cells[cell.col];
+      if (existing && existing.lane === cell.lane) {
+        studio.cells[cell.col] = null;
+      } else {
+        studio.cells[cell.col] = { lane: cell.lane, kind: "pop" };
+        playNoteVoice(currentVoiceIdx, laneFreq(cell.lane, saveData.mood), 0.25, 0.2);
+      }
+      input.targetY = yForLane(cell.lane);
+      input.whaleY = input.targetY;
+      return;
+    }
+
+    // Wave Run: ignore secondary fingers
+    if (input.activePointerId !== null) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+    input.activePointerId = e.pointerId;
+    input.pointerSinging = true;
+    input.targetY = clamp(pt.y, yForLane(7), yForLane(0));
+    input.snapRemainingMs = 80;
+    startSingPress();
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (mode === "studio") {
+      if (!studio.dragging || e.pointerId !== studio.dragPointerId) return;
+      const pt = clientToLogical(e.clientX, e.clientY);
+      const cell = studioCellAt(pt.x, pt.y);
+      if (!cell || cell.col === studio.lastCol) return;
+      // Convert previous cell to glide start & connect smoothly!
+      if (studio.lastCol >= 0 && studio.cells[studio.lastCol]) {
+        if (studio.cells[studio.lastCol].kind === "pop") studio.cells[studio.lastCol].kind = "start";
+      }
+      studio.cells[cell.col] = { lane: cell.lane, kind: "cont" };
+      studio.lastCol = cell.col;
+      playNoteVoice(currentVoiceIdx, laneFreq(cell.lane, saveData.mood), 0.22, 0.16);
+      return;
+    }
+
+    // BLOCKER FIX: Unpressed mouse hover NEVER moves Pip!
+    if (e.pointerId !== input.activePointerId || !input.pointerSinging) return;
+    const pt = clientToLogical(e.clientX, e.clientY);
+    input.targetY = clamp(pt.y, yForLane(7), yForLane(0));
+  });
+
+  function releasePointer(e) {
+    if (mode === "studio" && e.pointerId === studio.dragPointerId) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+      studio.dragging = false;
+      studio.dragPointerId = null;
+      studio.lastCol = -1;
+      return;
+    }
+    if (e.pointerId !== input.activePointerId) return;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_err) { /* ignore */ }
+    input.activePointerId = null;
+    input.pointerSinging = false;
+    if (!input.keySinging) endSingPress();
+  }
+
+  canvas.addEventListener("pointerup", releasePointer);
+  canvas.addEventListener("pointercancel", releasePointer);
+  canvas.addEventListener("lostpointercapture", releasePointer);
+
+  // Global stuck-note failsafes
+  window.addEventListener("blur", forceReleaseAll);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) forceReleaseAll(); });
+
+  // Keyboard bindings
+  function stepLaneBy(delta) {
+    const cur = Math.round(floatLaneForY(input.targetY));
+    input.targetY = yForLane(clamp(cur + delta, 0, 7));
+    input.snapRemainingMs = 80;
+  }
+
   window.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
-    ensureAudio();
-    if (k === "arrowup" || k === "w") keys.up = true;
-    else if (k === "arrowdown" || k === "s") keys.down = true;
-    else if (k === "z" || k === "shift" || k === "j") keys.soft = true;
-    else if (k === " " || k === "x" || k === "k") keys.loud = true;
-    else if (k === "r") loadStage(stageIdx, true);
-    else if (k === "m") {
+
+    if (k === "m") {
       saveData.muted = !saveData.muted;
       persistSave();
-      updateHud();
+      updateTopbarUi();
+      return;
+    }
+    if (k === "t") {
+      toggleMood();
+      return;
+    }
+    if (k === "r") {
+      if (anyModalOpen() || mode !== "wave") return; // Modal R guard!
+      startSong(songIdx, false);
+      return;
+    }
+    if (anyModalOpen()) return;
+
+    if (k === "arrowup" || k === "w") {
+      if (!e.repeat) {
+        stepLaneBy(1);
+        input.keyHeldDir = 1;
+        if (input.keyRepeatTimer) window.clearTimeout(input.keyRepeatTimer);
+        input.keyRepeatTimer = window.setTimeout(() => {
+          input.keyRepeatTimer = window.setInterval(() => stepLaneBy(1), 145);
+        }, 220);
+      }
+    } else if (k === "arrowdown" || k === "s") {
+      if (!e.repeat) {
+        stepLaneBy(-1);
+        input.keyHeldDir = -1;
+        if (input.keyRepeatTimer) window.clearTimeout(input.keyRepeatTimer);
+        input.keyRepeatTimer = window.setTimeout(() => {
+          input.keyRepeatTimer = window.setInterval(() => stepLaneBy(-1), 145);
+        }, 220);
+      }
+    } else if (k === " " && !e.repeat && !input.keySinging) {
+      if (mode === "studio") {
+        studio.playing = !studio.playing;
+        studio.step = 0; studio.accMs = 0;
+        stPlayBtn.textContent = studio.playing ? "■ Stop" : "▶ Play";
+      } else {
+        input.keySinging = true;
+        startSingPress();
+      }
     }
   });
 
   window.addEventListener("keyup", (e) => {
     const k = e.key.toLowerCase();
-    if (k === "arrowup" || k === "w") keys.up = false;
-    else if (k === "arrowdown" || k === "s") keys.down = false;
-    else if (k === "z" || k === "shift" || k === "j") keys.soft = false;
-    else if (k === " " || k === "x" || k === "k") keys.loud = false;
-  });
-
-  overlayPlayBtn.addEventListener("click", () => {
-    if (state === "complete" && stageIdx + 1 < STAGES.length) {
-      loadStage(stageIdx + 1, true);
-    } else {
-      loadStage(stageIdx, true);
+    if ((k === "arrowup" || k === "w") && input.keyHeldDir === 1 || (k === "arrowdown" || k === "s") && input.keyHeldDir === -1) {
+      input.keyHeldDir = 0;
+      if (input.keyRepeatTimer) {
+        window.clearTimeout(input.keyRepeatTimer);
+        window.clearInterval(input.keyRepeatTimer);
+        input.keyRepeatTimer = null;
+      }
+    } else if (k === " " && input.keySinging) {
+      input.keySinging = false;
+      if (!input.pointerSinging) endSingPress();
     }
   });
-  overlayMapBtn.addEventListener("click", () => { renderMap(); mapModal.classList.remove("hidden"); });
-  mapBtn.addEventListener("click", () => { renderMap(); mapModal.classList.remove("hidden"); });
-  closeMapBtn.addEventListener("click", () => mapModal.classList.add("hidden"));
-  badgesBtn.addEventListener("click", () => { renderBadges(); badgesModal.classList.remove("hidden"); });
-  closeBadgesBtn.addEventListener("click", () => badgesModal.classList.add("hidden"));
-  staffBtn.addEventListener("click", () => {
-    saveData.showStaff = !saveData.showStaff;
-    persistSave();
-    updateHud();
-  });
-  soundBtn.addEventListener("click", () => {
-    saveData.muted = !saveData.muted;
-    persistSave();
-    updateHud();
-  });
-  retryBtn.addEventListener("click", () => loadStage(stageIdx, true));
 
-  // Boot
-  loadStage(0, false);
+  // UI Button Listeners (every button blurs after click so Space never re-clicks it!)
+  function onBtn(el, fn) {
+    el.addEventListener("click", (ev) => { fn(ev); el.blur(); });
+  }
+
+  onBtn(modeWaveBtn, () => {
+    mode = "wave"; studio.playing = false; stPlayBtn.textContent = "▶ Play";
+    waveState = "freeplay"; updateTopbarUi();
+  });
+  onBtn(modeStudioBtn, () => {
+    mode = "studio"; forceReleaseAll(); waveState = "freeplay";
+    resultModal.classList.add("hidden"); updateTopbarUi();
+  });
+  onBtn(tideBtn, toggleMood);
+  onBtn(songsBtn, () => { renderSongsDrawer(); songsModal.classList.remove("hidden"); });
+  onBtn(closeSongsBtn, () => songsModal.classList.add("hidden"));
+  onBtn(soundBtn, () => {
+    saveData.muted = !saveData.muted;
+    persistSave(); updateTopbarUi();
+  });
+
+  onBtn(prevSongBtn, () => { songIdx = (songIdx - 1 + SONGS.length) % SONGS.length; waveState = "freeplay"; updateTopbarUi(); });
+  onBtn(nextSongBtn, () => { songIdx = (songIdx + 1) % SONGS.length; waveState = "freeplay"; updateTopbarUi(); });
+  onBtn(playSongBtn, () => startSong(songIdx, false));
+  onBtn(retryInlineBtn, () => startSong(songIdx, false));
+
+  onBtn(resFlipBtn, () => {
+    saveData.mood = saveData.mood === "sunny" ? "spooky" : "sunny";
+    persistSave();
+    startSong(songIdx, true);
+  });
+  onBtn(resRetryBtn, () => startSong(songIdx, false));
+  onBtn(resNextBtn, () => {
+    if (songIdx + 1 < SONGS.length) startSong(songIdx + 1, false);
+    else { resultModal.classList.add("hidden"); renderSongsDrawer(); songsModal.classList.remove("hidden"); }
+  });
+
+  // Studio controls
+  onBtn(stPlayBtn, () => {
+    ensureAudio();
+    studio.playing = !studio.playing;
+    studio.step = 0; studio.accMs = 0;
+    stPlayBtn.textContent = studio.playing ? "■ Stop" : "▶ Play";
+  });
+  stBpmRange.addEventListener("input", () => {
+    studio.bpm = clamp(Number(stBpmRange.value) || 92, 70, 130);
+    stBpmVal.textContent = String(studio.bpm);
+  });
+  voicePills.forEach((btn) => {
+    onBtn(btn, () => {
+      currentVoiceIdx = Number(btn.dataset.voice) || 0;
+      voicePills.forEach((b) => b.classList.toggle("active", b === btn));
+      playNoteVoice(currentVoiceIdx, laneFreq(4, saveData.mood), 0.25, 0.2);
+    });
+  });
+  stPresetSel.addEventListener("change", () => {
+    const code = STUDIO_PRESETS[stPresetSel.value];
+    if (code && loadStudioCode(code)) stFeedback.textContent = "Preset loaded!";
+    stPresetSel.value = "";
+    stPresetSel.blur();
+  });
+  onBtn(stClearBtn, () => { studio.cells = Array.from({ length: STUDIO_STEPS }, () => null); stFeedback.textContent = ""; });
+  onBtn(stShareBtn, async () => {
+    const code = `#song=${encodeStudioCode()}`;
+    songCodeInput.value = code;
+    const base = window.location.href.split("#")[0];
+    try {
+      await navigator.clipboard.writeText(`${base}${code}`);
+      stFeedback.textContent = "Link copied!";
+    } catch (_err) {
+      stFeedback.textContent = "Ready to copy!";
+    }
+  });
+  onBtn(stLoadBtn, () => {
+    stFeedback.textContent = loadStudioCode(songCodeInput.value) ? "Song loaded!" : "Invalid #song= code";
+  });
+
+  // Boot: Frame-1 live toy (or open #song= directly into Ribbon Studio!)
+  if (window.location.hash && window.location.hash.startsWith("#song=")) {
+    if (loadStudioCode(window.location.hash)) mode = "studio";
+    else loadStudioCode(STUDIO_PRESETS.hotcross);
+  } else {
+    loadStudioCode(STUDIO_PRESETS.hotcross);
+  }
+  updateTopbarUi();
 
   let lastAt = 0;
   function loop(now) {
