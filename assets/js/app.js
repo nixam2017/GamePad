@@ -15,6 +15,7 @@
     filteredGames: [],
     collection: "all", // "all" | "favorites"
     category: "All",
+    players: "all", // "all" | "1p" | "2p"
     search: "",
     sort: "featured",
     activeGameId: null,
@@ -43,6 +44,7 @@
     favCount: document.getElementById("fav-count"),
     categoryPills: document.getElementById("category-pills"),
     resultsCount: document.getElementById("results-count"),
+    playersSelect: document.getElementById("players-select"),
     sortSelect: document.getElementById("sort-select"),
     errorState: document.getElementById("error-state"),
     emptyState: document.getElementById("empty-state"),
@@ -233,7 +235,8 @@
       state.games.length > 0 &&
       !state.search.trim() &&
       state.collection === "all" &&
-      state.category === "All";
+      state.category === "All" &&
+      state.players === "all";
 
     if (!showFeatured) {
       dom.featuredBanner.classList.add("hidden");
@@ -368,6 +371,16 @@
       }
       if (state.category !== "All" && (game.category || "Other") !== state.category) {
         return false;
+      }
+      if (state.players !== "all") {
+        const pText = String(game.players || "1 Player").toLowerCase();
+        const supportsTwo = pText.includes("2") || pText.includes("multi");
+        if (state.players === "2p" && !supportsTwo) {
+          return false;
+        }
+        if (state.players === "1p" && supportsTwo && !pText.includes("1")) {
+          return false;
+        }
       }
       if (query) {
         const haystack = [
@@ -827,8 +840,10 @@
       } else {
         state.search = "";
         state.category = "All";
+        state.players = "all";
         state.collection = "all";
         dom.searchInput.value = "";
+        if (dom.playersSelect) dom.playersSelect.value = "all";
         dom.clearSearch.classList.add("hidden");
         dom.tabButtons.forEach((b) => {
           const active = b.dataset.collection === "all";
@@ -870,6 +885,13 @@
       });
     });
 
+    if (dom.playersSelect) {
+      dom.playersSelect.addEventListener("change", () => {
+        state.players = dom.playersSelect.value;
+        applyFiltersAndRender();
+      });
+    }
+
     dom.sortSelect.addEventListener("change", () => {
       state.sort = dom.sortSelect.value;
       applyFiltersAndRender();
@@ -878,8 +900,10 @@
     dom.resetFiltersBtn.addEventListener("click", () => {
       state.search = "";
       state.category = "All";
+      state.players = "all";
       state.collection = "all";
       dom.searchInput.value = "";
+      if (dom.playersSelect) dom.playersSelect.value = "all";
       dom.clearSearch.classList.add("hidden");
       dom.tabButtons.forEach((b) => {
         const active = b.dataset.collection === "all";
