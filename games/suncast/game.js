@@ -175,7 +175,7 @@
   const stagesDrawer = $("stages-drawer"), stagesCloseBtn = $("stages-close-btn"), stagesList = $("stages-list");
   const helpDrawer = $("help-drawer"), helpCloseBtn = $("help-close-btn");
   const winOverlay = $("win-overlay"), winBadge = $("win-badge"), winTitle = $("win-title"), winCrown = $("win-crown");
-  const winStats = $("win-stats"), winCard = $("win-card"), winShareBtn = $("win-share-btn");
+  const winStats = $("win-stats"), winCard = $("win-card"), winShareBtn = $("win-share-btn"), winPngBtn = $("win-png-btn");
   const winTrimBtn = $("win-trim-btn"), winNextBtn = $("win-next-btn"), winFeedback = $("win-feedback");
 
   // Game state
@@ -596,8 +596,15 @@
       ctx.restore();
     } else if (!need && got) {
       drawPoly(pts, "#fee2dc", "#b91c1c", 1.8);
-      ctx.save(); ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(pts[0][0] + 4, pts[0][1] + 4); ctx.lineTo(pts[2][0] - 4, pts[2][1] - 4); ctx.stroke();
+      const lx = (a, b, t) => a[0] + (b[0] - a[0]) * t;
+      const ly = (a, b, t) => a[1] + (b[1] - a[1]) * t;
+      ctx.save(); ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(lx(pts[0], pts[2], 0.22), ly(pts[0], pts[2], 0.22));
+      ctx.lineTo(lx(pts[0], pts[2], 0.78), ly(pts[0], pts[2], 0.78));
+      ctx.moveTo(lx(pts[1], pts[3], 0.22), ly(pts[1], pts[3], 0.22));
+      ctx.lineTo(lx(pts[1], pts[3], 0.78), ly(pts[1], pts[3], 0.78));
+      ctx.stroke();
       ctx.restore();
     } else {
       drawPoly(pts, "rgba(255,255,255,0.28)", "rgba(180,158,128,0.28)", 1);
@@ -606,26 +613,26 @@
   }
 
   function drawShapeFlair(wallKey, wallOriginFn) {
-    // Charming illustrated micro-detail inside solved shadows!
+    // Charming illustrated micro-detail inside ALL 14 solved shadow silhouettes!
     const mid = 0.46;
-    if (wallKey === "duck") {
-      const [ex, ey] = wallOriginFn(1 + mid, 4 + mid);
-      ctx.fillStyle = "#fff8ea"; ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill();
-    } else if (wallKey === "rocket") {
-      const [px, py] = wallOriginFn(2 + mid, 2.3 + mid);
-      ctx.fillStyle = "#eef5fc"; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
-      const [fx, fy] = wallOriginFn(2 + mid, 0.25);
-      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(fx, fy, 5 + Math.sin(simT * 10) * 1.4, 0, Math.PI * 2); ctx.fill();
-    } else if (wallKey === "cat" || wallKey === "ghost") {
-      const [e1x, e1y] = wallOriginFn(1.5, 3.2);
-      const [e2x, e2y] = wallOriginFn(3.5, 3.2);
-      ctx.fillStyle = "#fffaf1";
-      ctx.beginPath(); ctx.arc(e1x, e1y, 3.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(e2x, e2y, 3.8, 0, Math.PI * 2); ctx.fill();
-    } else if (wallKey === "house") {
-      const [dx, dy] = wallOriginFn(2.46, 0.65);
-      ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, Math.PI * 2); ctx.fill();
-    }
+    const dot = (c, r, rad, col) => {
+      const [px, py] = wallOriginFn(c, r);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+    };
+    if (wallKey === "duck") { dot(1 + mid, 4 + mid, 4.5, "#fff8ea"); dot(0.35, 3.45, 2.8, "#f59e0b"); }
+    else if (wallKey === "rocket") { dot(2 + mid, 2.3 + mid, 5.5, "#eef5fc"); dot(2 + mid, 0.25, 5 + Math.sin(simT * 10) * 1.4, "#f59e0b"); }
+    else if (wallKey === "heart") { dot(1.3, 3.45, 3.2, "#ffe4e6"); dot(3.6, 3.3, 2.2, "#ffe4e6"); }
+    else if (wallKey === "crown") { dot(0.5, 2.1, 3.0, "#fef08a"); dot(2.5, 2.1, 3.4, "#fde047"); dot(4.5, 2.1, 3.0, "#fef08a"); }
+    else if (wallKey === "house") { dot(2.46, 0.65, 4.6, "#fef3c7"); dot(3.45, 2.45, 3.0, "#fef3c7"); }
+    else if (wallKey === "tree") { dot(2.46, 4.46, 4.2, "#fde047"); dot(1.6, 2.5, 2.6, "#fef3c7"); dot(3.3, 1.5, 2.6, "#fca5a5"); }
+    else if (wallKey === "boat") { dot(2.9, 2.7, 3.0, "#fff8ea"); dot(2.46, 0.55, 2.8, "#bae6fd"); }
+    else if (wallKey === "cat") { dot(1.5, 3.2, 3.8, "#fffaf1"); dot(3.5, 3.2, 3.8, "#fffaf1"); dot(2.5, 2.45, 2.3, "#fecdd3"); }
+    else if (wallKey === "cup") { dot(1.46, 4.45, 2.4, "#fffaf1"); dot(3.46, 4.45, 2.4, "#fffaf1"); dot(2.0, 2.45, 3.2, "#fef3c7"); }
+    else if (wallKey === "key") { dot(2.46, 3.46, 3.8, "#fef3c7"); }
+    else if (wallKey === "ghost") { dot(1.5, 3.2, 3.8, "#fffaf1"); dot(3.5, 3.2, 3.8, "#fffaf1"); dot(1.0, 2.3, 2.1, "#fecdd3"); dot(4.0, 2.3, 2.1, "#fecdd3"); }
+    else if (wallKey === "star") { dot(2.46, 2.7, 4.2, "#fffbeb"); }
+    else if (wallKey === "umbrella") { dot(1.3, 3.5, 2.6, "#e0f2fe"); dot(2.5, 3.8, 2.8, "#e0f2fe"); dot(3.7, 3.5, 2.6, "#e0f2fe"); }
+    else if (wallKey === "bolt") { dot(2.5, 2.46, 3.8, "#fef9c3"); }
   }
 
   function render3D() {
@@ -641,8 +648,9 @@
     const sL = wallStats(L, targetL), sR = wallStats(R, targetR);
     wallHits = [];
 
-    // Fixed projection backdrop walls (when angle near 0, show exact clickable pixel walls!)
-    const showWalls = Math.abs(Math.sin(spinAngle)) < 0.25 && !autoSpin;
+    // Keep BOTH glowing shadow walls visible during Victory autoSpin reveal!
+    const wallsInteractive = !won && Math.abs(Math.sin(spinAngle)) < 0.25 && !autoSpin;
+    const showWalls = won || wallsInteractive;
     const wallDist = N + 0.35;
     if (showWalls) {
       // Back-Left Wall (x = -0.9, z = 0..N, y = 0..N)
@@ -663,7 +671,14 @@
       ];
       drawPoly(wr, sR.ok && mode !== "studio" ? "#dbeafe" : "#e8f0f9", "#9ab4d2", 2.5);
 
-      // Draw pixel cells on Left Wall (clickable to jump to Layer y!)
+      // Subtle glowing victory projection beams connecting rotating tower -> both solved walls!
+      if (won) {
+        const ctr = iso((N - 1) / 2, N * 0.48, (N - 1) / 2, 0, cx, cy, ux, uy, uz);
+        drawPoly([ctr, wl[1], wl[2]], "rgba(245, 158, 11, 0.14)", null, 0);
+        drawPoly([ctr, wr[1], wr[2]], "rgba(37, 99, 235, 0.12)", null, 0);
+      }
+
+      // Draw pixel cells on Left Wall (clickable to jump to Layer y when editing!)
       for (let y = 0; y < N; y++) {
         for (let z = 0; z < N; z++) {
           const pts = [
@@ -674,7 +689,7 @@
           ];
           const isHi = hoverCell && hoverCell.y === y && hoverCell.z === z;
           drawWallPixel(pts, targetL[y][z], L[y][z], false, isHi);
-          wallHits.push({ wall: "L", y, c: z, pts });
+          if (wallsInteractive) wallHits.push({ wall: "L", y, c: z, pts });
         }
       }
       // Draw pixel cells on Right Wall
@@ -688,7 +703,7 @@
           ];
           const isHi = hoverCell && hoverCell.y === y && hoverCell.x === x;
           drawWallPixel(pts, targetR[y][x], R[y][x], true, isHi);
-          wallHits.push({ wall: "R", y, c: x, pts });
+          if (wallsInteractive) wallHits.push({ wall: "R", y, c: x, pts });
         }
       }
 
@@ -979,6 +994,24 @@
   winShareBtn.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(winCard.textContent); winFeedback.textContent = "Copied postcard + #sc= link!"; }
     catch (_e) { winFeedback.textContent = "Select & copy postcard above!"; }
+  });
+  if (winPngBtn) winPngBtn.addEventListener("click", () => {
+    try {
+      const snap = document.createElement("canvas");
+      snap.width = CW; snap.height = CH + 44;
+      const sx = snap.getContext("2d");
+      sx.drawImage(canvas, 0, 0);
+      sx.fillStyle = "#2c2419"; sx.fillRect(0, CH, CW, 44);
+      sx.fillStyle = "#fff8ea"; sx.font = "800 18px system-ui, sans-serif"; sx.textAlign = "center";
+      const { count } = computeCast(grid);
+      const crownTxt = count <= minBlocks ? " ☀️ Minimal!" : "";
+      sx.fillText(`SUNCAST · ${leftName} + ${rightName} · ${count}/${minBlocks} blocks${crownTxt}`, CW / 2, CH + 28);
+      const a = document.createElement("a");
+      a.href = snap.toDataURL("image/png");
+      a.download = `suncast-${leftName.toLowerCase()}-${rightName.toLowerCase()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      winFeedback.textContent = "Saved dual-shadow PNG snapshot!";
+    } catch (_e) { winFeedback.textContent = "Snapshot unavailable in this browser."; }
   });
   winTrimBtn.addEventListener("click", () => {
     won = false; autoSpin = false; targetSpin = 0; spinAngle = 0;
