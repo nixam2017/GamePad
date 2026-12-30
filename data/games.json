@@ -193,6 +193,56 @@
       "author": "GamePad Studio"
     },
     {
+      "id": "bloop-blitz",
+      "title": "Bloop Blitz!",
+      "tagline": "Survive 6 rapid-fire 4-second cartoon microgames as the BPM blasts off!",
+      "description": "POP sneeze-bubbles, CATCH golden pancakes, BOOP snoozing sheep, HOLD the toaster meter, PUMP party confetti, and clear the UMBRELLA Boss to earn +1 Heart back! Every gag shows a giant gesture icon, every miss is a goofy pie-splat (zero gore!), with Daily 6-Gag sprints and #bl= reel sharing.",
+      "category": "Arcade",
+      "tags": [
+        "microgames",
+        "comedy",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/bloop-blitz/index.html",
+      "thumbnail": "./games/bloop-blitz/cover.svg",
+      "controls": [
+        "Mouse / Touch \u2014 Follow each giant gesture stamp (Tap / Slide / Mash / Hold)",
+        "Arrow Keys / A / D + Space \u2014 Keyboard support",
+        "R \u2014 Instant restart \u00b7 M \u2014 Mute sound (frame pulses on beat)"
+      ],
+      "aspectRatio": "4:3",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "tiara-bandit",
+      "title": "Tiara Bandit",
+      "tagline": "Sneak through 5 plush museum rooms, pop a cardboard box disguise & grab goofy snacks!",
+      "description": "Guide Barnaby the plump badger-butler past sweeping tile-grid vision cones in 5 cozy velvet-marble rooms plus a Daily Vault! Hide safely inside potted ferns or your pop-up Cardboard Box, snag Cookie Coins and golden snacks, bounce back in 0.4s on goofy whistle-bonks, and earn 0-alert Ghost Ribbons.",
+      "category": "Stealth",
+      "tags": [
+        "stealth",
+        "comedy",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/tiara-bandit/index.html",
+      "thumbnail": "./games/tiara-bandit/cover.svg",
+      "controls": [
+        "WASD / Arrows or Tap anywhere \u2014 Walk around gallery",
+        "Hold Space or tap Box button \u2014 Hide inside Cardboard Box disguise",
+        "R \u2014 Instant room retry \u00b7 M \u2014 Mute sound"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
       "id": "song-tide",
       "title": "Song Tide",
       "tagline": "Sing melodies with one wave gesture, pop short notes, trace smooth glides & flip Sunny/Spooky moods.",

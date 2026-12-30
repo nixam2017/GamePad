@@ -252,7 +252,10 @@
     const draw = cnt.coralPct === cnt.cobaltPct;
     const margin = Math.abs(cnt.coralPct - cnt.cobaltPct);
     const starsEarned = draw ? 1 : (margin >= 20 || Math.max(cnt.coralPct, cnt.cobaltPct) >= SWEEP_PCT ? 3 : (Math.max(cnt.coralPct, cnt.cobaltPct) >= 50 ? 2 : 1));
-    if (foxWin && !draw && mode !== "2p") { save.wins = (save.wins || 0) + 1; persist(); }
+    if (foxWin && !draw && mode !== "2p") {
+      save.wins = (save.wins || 0) + 1; persist();
+      if (window.GamePadGoals) window.GamePadGoals.unlock("flick-turf", "win_match");
+    }
     [523, 659, 784, 1046].forEach((f, i) => window.setTimeout(() => tone(f, 0.22, "triangle", 0.08), i * 75));
     ovBadge.textContent = Math.max(cnt.coralPct, cnt.cobaltPct) >= SWEEP_PCT ? "60% SWEEP!" : (mode === "daily" ? `DAILY #${seed}` : "FINAL TURF");
     ovTitle.textContent = draw ? "Golden Tie!" : (foxWin ? "Foxes Win!" : "Penguins Win!");
@@ -337,6 +340,7 @@
         if (Math.hypot(p.x - st.x, p.y - st.y) < PUCK_R + st.r) {
           st.active = false;
           claimStarBurst(turf, st.x, st.y, p.team);
+          if (window.GamePadGoals && p.team === CORAL) window.GamePadGoals.unlock("flick-turf", "claim_star");
           popup(st.x, st.y - 20, "+STAR!", "#b45309");
           tone(880, 0.2, "triangle", 0.1, 1175);
         }
@@ -366,6 +370,9 @@
       if (activeStriker) {
         const gained = applyEnclosure(turf, trail, activeStriker.team);
         const pctGain = Math.max(1, Math.round((gained / (GRID * GRID)) * 100));
+        if (window.GamePadGoals && activeStriker.team === CORAL && pctGain >= 8) {
+          window.GamePadGoals.unlock("flick-turf", "big_loop");
+        }
         if (gained > 0) {
           popup(activeStriker.x, activeStriker.y - 26, `+${pctGain}%`, activeStriker.team === CORAL ? "#b91c1c" : "#0e7490");
           tone(440 + Math.min(400, pctGain * 18), 0.16, "triangle", 0.09);
@@ -520,6 +527,7 @@
     const dt = Math.min(0.033, (now - lastAt) / 1000); lastAt = now;
     step(dt); render(); window.requestAnimationFrame(frame);
   }
+  if (window.GamePadGoals) window.GamePadGoals.mount("flick-turf");
   const boot = parseHash(window.location.hash);
   if (boot) resetMatch("daily", boot);
   else resetMatch("owl");

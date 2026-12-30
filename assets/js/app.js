@@ -72,6 +72,7 @@
     playerDescription: document.getElementById("player-description"),
     playerTags: document.getElementById("player-tags"),
     playerControls: document.getElementById("player-controls"),
+    playerGoals: document.getElementById("player-goals"),
     stageContainer: document.getElementById("stage-container"),
     frameWrapper: document.getElementById("frame-wrapper"),
     frameLoader: document.getElementById("frame-loader"),
@@ -298,11 +299,14 @@
     const originalCount = state.games.filter((g) => g.tier !== "classic").length;
     const coopCount = state.games.filter((g) => String(g.players || "").includes("2")).length;
     const dailyCount = state.games.filter((g) => Array.isArray(g.tags) && g.tags.includes("daily")).length;
-    [
+    const goalTotals = window.GamePadGoals ? window.GamePadGoals.getTotalProgress() : { done: 0, total: 0 };
+    const statsItems = [
       [originalCount, "Originals"],
       [coopCount, "2P Ready"],
       [dailyCount, "Daily Seeds"]
-    ].forEach(([val, label]) => {
+    ];
+    if (goalTotals.total > 0) statsItems.push([`${goalTotals.done}/${goalTotals.total}`, "Goals"]);
+    statsItems.forEach(([val, label]) => {
       const chip = document.createElement("span");
       chip.className = "hero-stat";
       chip.innerHTML = `<strong>${val}</strong><span>${label}</span>`;
@@ -500,6 +504,16 @@
       nBadge.className = "badge badge-new";
       nBadge.textContent = "NEW";
       badgeGroup.appendChild(nBadge);
+    }
+    if (window.GamePadGoals) {
+      const gProg = window.GamePadGoals.getProgress(game.id);
+      if (gProg.total > 0) {
+        const gBadge = document.createElement("span");
+        const allDone = gProg.done >= gProg.total;
+        gBadge.className = "badge badge-goal" + (allDone ? " is-done" : "");
+        gBadge.textContent = allDone ? `🏆 ${gProg.done}/${gProg.total}` : `🎯 ${gProg.done}/${gProg.total}`;
+        badgeGroup.appendChild(gBadge);
+      }
     }
 
     const isFav = state.favorites.has(game.id);
@@ -720,6 +734,27 @@
       li.textContent = item;
       dom.playerControls.appendChild(li);
     });
+
+    if (dom.playerGoals) {
+      dom.playerGoals.innerHTML = "";
+      if (window.GamePadGoals) {
+        const gDefs = window.GamePadGoals.getDefs(game.id);
+        const gDone = new Set(window.GamePadGoals.getDone(game.id));
+        if (gDefs.length > 0) {
+          gDefs.forEach((d) => {
+            const li = document.createElement("li");
+            const done = gDone.has(d.id);
+            if (done) li.className = "is-done";
+            li.textContent = `${done ? "✓" : "○"} ${d.icon} ${d.label}`;
+            dom.playerGoals.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.textContent = "Classic starter — play for high score!";
+          dom.playerGoals.appendChild(li);
+        }
+      }
+    }
 
     dom.controlsDrawer.classList.add("hidden");
     dom.toggleControlsBtn.setAttribute("aria-expanded", "false");

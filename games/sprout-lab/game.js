@@ -293,6 +293,10 @@
     if (!saveData.secrets.includes(id)) {
       saveData.secrets.push(id);
       persistSave();
+      if (window.GamePadGoals) {
+        window.GamePadGoals.unlock("sprout-lab", "secret_1");
+        if (saveData.secrets.length + saveData.phenomena.length >= 3) window.GamePadGoals.unlock("sprout-lab", "sticker_3");
+      }
       showToast(`✨ Sticker Found: ${META[id].name}!`);
       playDiscoveryChime();
       updateStickerUi();
@@ -307,6 +311,9 @@
       if (!meta) return;
       saveData.phenomena.push(id);
       persistSave();
+      if (window.GamePadGoals && saveData.secrets.length + saveData.phenomena.length >= 3) {
+        window.GamePadGoals.unlock("sprout-lab", "sticker_3");
+      }
       showToast(`✨ Phenomenon: ${meta.name}!`);
       playDiscoveryChime();
       updateStickerUi();
@@ -977,6 +984,7 @@
       if (count >= 1) {
         saveData.completedOrders.push(v.target);
         persistSave();
+        if (window.GamePadGoals) window.GamePadGoals.unlock("sprout-lab", "visitor_1");
         showToast(`${v.avatar} ${v.name} loved your ${v.label}!`);
         playDiscoveryChime();
         // Rotate next uncompleted visitor
@@ -1419,6 +1427,7 @@
   renderVisitors();
   renderToys();
 
+  if (window.GamePadGoals) window.GamePadGoals.mount("sprout-lab");
   if (window.location.hash && window.location.hash.startsWith("#lab=")) {
     if (!decodeGridRle(window.location.hash)) loadDiorama("meadow");
   } else {

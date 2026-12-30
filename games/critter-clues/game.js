@@ -372,6 +372,7 @@
     }
     undoStack.push({ known: new Map(known), marks: new Map(marks) });
     known.set(idx, activeStamp);
+    if (window.GamePadGoals) window.GamePadGoals.unlock("critter-clues", "first_flip");
     if (!marks.has(idx)) marks.set(idx, "🟩");
     lastFlipped = idx;
     hintClues.clear();
@@ -385,6 +386,9 @@
 
   function finishCase() {
     won = true;
+    if (window.GamePadGoals) {
+      window.GamePadGoals.unlock("critter-clues", puzzle.size === 3 ? "solve_warmup" : "solve_daily");
+    }
     const stars = (wobbles === 0 && hintsUsed === 0) ? 3 : (hintsUsed === 0 && wobbles <= 2 ? 2 : 1);
     if (mode === "daily") {
       const today = seedToDate(todayUtcSeed());
@@ -521,6 +525,7 @@
     else if (k === "m") soundBtn.click();
   });
 
+  if (window.GamePadGoals) window.GamePadGoals.mount("critter-clues");
   const bootSeed = parseHashSeed(window.location.hash);
   if (bootSeed) startGame(bootSeed < 2000 ? "warmup" : "daily", bootSeed);
   else startGame("warmup");

@@ -168,6 +168,7 @@
     } else {
       reSlings = Math.max(0, reSlings - 1);
       slowTimer = 0;
+      if (window.GamePadGoals) window.GamePadGoals.unlock("boing-putt", "resling");
       popup(ball.x, ball.y - 26, "RE-SLING!", "#0284c7");
     }
     ball.vx = vx; ball.vy = vy; ball.moving = true;
@@ -181,6 +182,7 @@
     const starsEarned = (strokes <= h.par - 1 || bankCount >= 3) ? 3 : (strokes <= h.par ? 2 : 1);
     const prev = save.stars[String(holeIdx)] || 0;
     if (starsEarned > prev) { save.stars[String(holeIdx)] = starsEarned; persist(); }
+    if (starsEarned === 3 && window.GamePadGoals) window.GamePadGoals.unlock("boing-putt", "three_star");
     burst(h.cup[0], h.cup[1], ["#f5c542", "#70e000", "#ef4444", "#fff"], 26);
     [523, 659, 784, 1046].forEach((f, i) => window.setTimeout(() => tone(f, 0.2, "triangle", 0.09), i * 75));
 
@@ -274,6 +276,7 @@
           const spd = Math.max(360, Math.hypot(ball.vx, ball.vy) * 1.12);
           ball.vx = nx * spd; ball.vy = ny * spd;
           bankCount += 1; reSlings = 1;
+          if (window.GamePadGoals) window.GamePadGoals.unlock("boing-putt", "bank_hit");
           popup(b.x, b.y - b.r - 12, `×${bankCount} BOING!`, "#92400e");
           burst(ball.x, ball.y, ["#ef4444", "#fff", "#f5c542"], 8);
           tone(440 + Math.min(360, bankCount * 70), 0.12, "triangle", 0.09, 640);
@@ -491,6 +494,7 @@
     const dt = Math.min(0.033, (now - lastAt) / 1000); lastAt = now;
     step(dt); render(); window.requestAnimationFrame(frame);
   }
+  if (window.GamePadGoals) window.GamePadGoals.mount("boing-putt");
   const boot = parseHash(window.location.hash);
   if (boot) startMode("daily", boot);
   else startMode("tour");

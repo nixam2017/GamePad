@@ -793,6 +793,7 @@
   }
 
   function finishSong() {
+    if (window.GamePadGoals) window.GamePadGoals.unlock("song-tide", "finish_song");
     const wasEncore = waveState === "encore";
     waveState = "result";
     updateWhaleSynth(261.63, false, 0);
@@ -921,6 +922,7 @@
   }
 
   function toggleMood() {
+    if (window.GamePadGoals) window.GamePadGoals.unlock("song-tide", "flip_mood");
     saveData.mood = saveData.mood === "sunny" ? "spooky" : "sunny";
     persistSave();
     updateTopbarUi();
@@ -1752,6 +1754,7 @@
     const code = `#song=${encodeStudioCode()}`;
     songCodeInput.value = code;
     const shareUrl = buildShareUrl("song-tide", code);
+    if (window.GamePadGoals) window.GamePadGoals.unlock("song-tide", "studio_share");
     try {
       await navigator.clipboard.writeText(shareUrl);
       stFeedback.textContent = "Link copied!";
@@ -1764,6 +1767,7 @@
   });
 
   // Boot: Frame-1 live toy (or open #song= directly into Ribbon Studio!)
+  if (window.GamePadGoals) window.GamePadGoals.mount("song-tide");
   if (window.location.hash && window.location.hash.startsWith("#song=")) {
     if (loadStudioCode(window.location.hash)) mode = "studio";
     else loadStudioCode(STUDIO_PRESETS.hotcross);

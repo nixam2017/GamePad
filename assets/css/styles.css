@@ -739,6 +739,28 @@ body {
   background: linear-gradient(135deg, #ec4899, #8b5cf6);
 }
 
+.badge-goal {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.36);
+  background: rgba(120, 53, 15, 0.48);
+}
+
+.badge-goal.is-done {
+  color: #022c22;
+  border-color: #6ee7b7;
+  background: linear-gradient(135deg, #fde047, #34d399);
+}
+
+.goals-list li {
+  list-style: none;
+  margin-left: -18px;
+}
+
+.goals-list li.is-done {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
 .card-badge-group {
   display: inline-flex;
   align-items: center;
@@ -1034,7 +1056,7 @@ body {
 
 .controls-drawer {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
   padding: 18px 20px;
   border-radius: var(--radius-md);

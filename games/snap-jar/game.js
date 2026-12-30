@@ -686,6 +686,7 @@
       shelvesPopped += 1;
       shakeMag = Math.max(shakeMag, 4.5);
       playLedgeDrop();
+      if (window.GamePadGoals) window.GamePadGoals.unlock("snap-jar", "pop_bolt");
       spawnPopup(ledge.x, ledge.y - 18, "UNLATCHED!", "#f59e0b", 1.2);
       burstConfetti(ledge.x, ledge.y, "#38bdf8", 16);
       score += 120;
@@ -837,6 +838,7 @@
             saveData.maxCombo = comboCount;
             persistSave();
           }
+          if (comboCount >= 3 && window.GamePadGoals) window.GamePadGoals.unlock("snap-jar", "combo_3");
           if (comboCount >= 4) awardBadge("combo4");
 
           // Overflow Grace rescue!
@@ -915,6 +917,7 @@
             persistSave();
           }
           if (mode === "daily") {
+            if (score > 0 && window.GamePadGoals) window.GamePadGoals.unlock("snap-jar", "daily_play");
             const todayStr = seedToDateStr(todayUtcSeed());
             if (!activeChallenge && activeSeed === todayUtcSeed()) {
               if (saveData.dailyBestDate !== todayStr || score > saveData.dailyBest) {
@@ -2075,6 +2078,7 @@
     window.requestAnimationFrame(frame);
   }
 
+  if (window.GamePadGoals) window.GamePadGoals.mount("snap-jar");
   const bootChallenge = parseChallengeHash(window.location.hash);
   if (bootChallenge) {
     startRound("daily", undefined, bootChallenge);

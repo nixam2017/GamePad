@@ -218,6 +218,10 @@
     streak += 1;
     if (streak > maxStreak) maxStreak = streak;
     if (res.bell) bells += 1;
+    if (window.GamePadGoals) {
+      if (res.bell) window.GamePadGoals.unlock("bento-belt", "bell_stamp");
+      if (boxes >= 6) window.GamePadGoals.unlock("bento-belt", "six_boxes");
+    }
     score += res.pts + Math.min(5, streak - 1) * 25;
     if (score > save.bestScore) { save.bestScore = score; persist(); }
     if (boxes > save.bestBoxes) { save.bestBoxes = boxes; persist(); }
@@ -476,6 +480,7 @@
         if (x >= sr.x && x <= sr.x + sr.w && y >= sr.y && y <= sr.y + sr.h && t.filled[i] !== null) {
           flyers.push({ snack: t.filled[i], x: sr.x + sr.w / 2, y: sr.y + sr.h / 2, tx: 92, ty: 514, t: 0 });
           t.filled[i] = null; hamsterChomp = 1;
+          if (window.GamePadGoals) window.GamePadGoals.unlock("bento-belt", "hamster_feed");
           tone(340, 0.08, "sine", 0.07, 480);
           return;
         }
@@ -532,6 +537,7 @@
     const dt = Math.min(0.033, (now - lastAt) / 1000); lastAt = now;
     step(dt); render(); window.requestAnimationFrame(frame);
   }
+  if (window.GamePadGoals) window.GamePadGoals.mount("bento-belt");
   const boot = parseHash(window.location.hash);
   if (boot) startShift("daily", boot);
   else startShift("1p");

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tiara Bandit — Plush Museum Snack Heist</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">Tiara Bandit</span>
+        <div class="mode-switch" role="tablist" aria-label="Game Mode">
+          <button id="mode-tour-btn" class="pill active" type="button" role="tab" aria-selected="true">5 Rooms</button>
+          <button id="mode-daily-btn" class="pill" type="button" role="tab" aria-selected="false">Daily Vault</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="hud-room" class="hud-pill">Room 1/5</span>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="retry-btn" class="tb-btn accent" type="button" title="Retry room (R)">Retry</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="tb-canvas" width="960" height="600" aria-label="Tiara Bandit stealth museum"></canvas>
+
+      <div class="action-bar">
+        <button id="box-btn" class="box-btn" type="button" title="Hold or tap Box Disguise (Space)">📦 Box Disguise <kbd>Space</kbd></button>
+      </div>
+
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+        <div class="modal-card">
+          <div id="ov-badge" class="modal-badge">ROOM CLEAR</div>
+          <h2 id="ov-title">Snatched!</h2>
+          <div id="ov-stars" class="ov-stars">★★★</div>
+          <div id="ov-stats" class="ov-stats"></div>
+          <pre id="ov-card" class="emoji-card"></pre>
+          <div class="modal-actions">
+            <button id="ov-share-btn" class="m-btn share" type="button">Copy Badge</button>
+            <button id="ov-primary-btn" class="m-btn primary" type="button">Next Room</button>
+          </div>
+          <div id="ov-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="../../assets/js/goals.js"></script>
+  <script defer src="./game.js"></script>
+</body>
+</html>

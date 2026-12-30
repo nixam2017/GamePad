@@ -208,6 +208,10 @@
     const { q, r } = selectedSlot;
     const { touched, matched } = countMatches(placed, q, r, curTile);
     const isPerf = touched >= 3 && matched === touched;
+    if (window.GamePadGoals) {
+      if (matched >= 3) window.GamePadGoals.unlock("pebble-isle", "match_3");
+      if (isPerf) window.GamePadGoals.unlock("pebble-isle", "perfect_tile");
+    }
     placed.set(keyOf(q, r), { q, r, center: curTile.center, rot: curTile.rot, edges: curTile.edges.slice(), perfect: isPerf });
     const pt = axialToPixel(q, r);
     ripples.push({ x: pt.x, y: pt.y, r: HEX_R * 0.8, life: 0.7 });
@@ -226,6 +230,7 @@
     // Quest check (>= target, never exact ==!)
     if (maxClusterSize(placed, quest.biome) >= quest.target) {
       questsDone += 1; score += 200;
+      if (window.GamePadGoals) window.GamePadGoals.unlock("pebble-isle", "quest_clear");
       if (mode !== "endless") tilesLeft += 3;
       popups.push({ x: CX, y: 80, text: `QUEST DONE! +3 TILES`, color: "#047857", life: 1.25 });
       playChime([523.3, 659.3, 784.0, 1046.5]);
@@ -440,6 +445,7 @@
     }
     render(); window.requestAnimationFrame(frame);
   }
+  if (window.GamePadGoals) window.GamePadGoals.mount("pebble-isle");
   const bootMap = decodeIsland(window.location.hash);
   startGame(bootMap ? "endless" : "stack", bootMap || undefined);
   window.requestAnimationFrame(frame);

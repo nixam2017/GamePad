@@ -150,7 +150,10 @@
     }
   }
 
+  const goalPlayedSet = new Set();
   function playCritterSound(padId) {
+    goalPlayedSet.add(padId);
+    if (goalPlayedSet.size >= 4 && window.GamePadGoals) window.GamePadGoals.unlock("beatbox-barn", "play_all_4");
     const ac = ensureAudio();
     if (!ac) return;
     const now = ac.currentTime;
@@ -649,6 +652,7 @@
     } else {
       ensureAudio();
       studio.playing = true;
+      if (window.GamePadGoals) window.GamePadGoals.unlock("beatbox-barn", "studio_play");
       studio.step = 0;
       studioPlayBtn.textContent = "Stop (Space)";
       turnBanner.textContent = `Jam Studio Live • ${studio.bpm} BPM`;
@@ -993,6 +997,7 @@
     const code = encodeBeatCode();
     beatCodeInput.value = code;
     const shareUrl = buildShareUrl("beatbox-barn", `#beat=${code}`);
+    if (window.GamePadGoals) window.GamePadGoals.unlock("beatbox-barn", "share_beat");
     try {
       await navigator.clipboard.writeText(shareUrl);
       beatFeedback.textContent = "Copied share link!";
@@ -1042,6 +1047,7 @@
   updateDuetHud();
   renderSequencer();
 
+  if (window.GamePadGoals) window.GamePadGoals.mount("beatbox-barn");
   if (window.location.hash && window.location.hash.startsWith("#beat=")) {
     if (decodeBeatCode(window.location.hash)) switchMode("studio");
   }

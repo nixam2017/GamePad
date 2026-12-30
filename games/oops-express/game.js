@@ -288,6 +288,10 @@
     if (earned > (save.stars[k] || 0)) save.stars[k] = earned;
     if (!save.bestTimes[k] || lastFinishMs < save.bestTimes[k]) save.bestTimes[k] = lastFinishMs;
     if (prankBuster && !save.prankBusters.includes(trackIdx)) save.prankBusters.push(trackIdx);
+    if (window.GamePadGoals) {
+      if (!kart.cargoLost) window.GamePadGoals.unlock("oops-express", "clean_finish");
+      if (earned === 3 && prankBuster) window.GamePadGoals.unlock("oops-express", "prank_buster");
+    }
     persist(); sfx.win();
     burst(finishX, finishY - 50, ["#fbbf24", "#ef4444", "#10b981", "#38bdf8"], 30);
 
@@ -458,6 +462,7 @@
     const cpTarget = TRACKS[trackIdx].checkpointX;
     if (!checkpointOn && kart.x >= cpTarget && kart.y < 760) {
       checkpointOn = true; cpX = cpTarget; sfx.check();
+      if (window.GamePadGoals) window.GamePadGoals.unlock("oops-express", "checkpoint");
       popup(cpTarget, kart.y - 76, "CHECKPOINT!", "#10b981"); burst(cpTarget, kart.y - 30, ["#10b981", "#fef08a", "#ffffff"], 12);
     }
     const surfHere = sampleSurface(kart.x);
@@ -725,6 +730,7 @@
     while (acc >= SUB_DT) { acc -= SUB_DT; stepPhysics(SUB_DT); }
     render(); window.requestAnimationFrame(frame);
   }
+  if (window.GamePadGoals) window.GamePadGoals.mount("oops-express");
   challenge = parseChallenge(window.location.hash);
   loadTrack(challenge ? challenge.trackIdx : 0, false, Boolean(challenge));
   window.requestAnimationFrame(frame);
