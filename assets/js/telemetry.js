@@ -153,41 +153,6 @@
         if ((m.newSecrets || 0) + (m.newPhenom || 0) >= 3 || (m.uniqueBrushCount || 0) >= 10) f.push("ceiling_mastery");
         return f;
       }
-    },
-    "owlbeam": {
-      title: "Owlbeam!",
-      domain: "Dual-Task Inhibition, Switching & Attention",
-      brainProfiles: "Future-View Flagship · ADHD (Go/No-Go) · Dyslexia (zero-text L→R) · Autism (Calm Mode) · Gifted/2e (Rule Depth)",
-      aim: "Hold steady Go/No-Go inhibition and low switch latency while climbing structural rule depth—even with Calm Mode on.",
-      primaryLabel: "Inhibition Control",
-      primaryUnit: "%",
-      higherIsBetter: true,
-      secondaryLabel: "Switch Latency",
-      secondaryUnit: "ms",
-      compute(s) {
-        const m = s.metrics || {};
-        const gh = Number(m.goHits || 0);
-        const gt = Number(m.goTotal || 0);
-        const fa = Number(m.noGoFalseAlarms || 0);
-        const nt = Number(m.noGoTotal || 0);
-        if (gt === 0 && nt === 0) return { primaryScore: null, secondaryMetric: null, errRate: 0 };
-        const goAcc = gt > 0 ? gh / gt : 1;
-        const faRate = nt > 0 ? fa / nt : 0;
-        const primary = Math.round(100 * (0.6 * goAcc + 0.4 * (1 - faRate)));
-        const sec = m.switchLatencyMs ? Math.round(Number(m.switchLatencyMs)) : null;
-        return { primaryScore: Math.max(0, Math.min(100, primary)), secondaryMetric: sec, errRate: faRate };
-      },
-      extraFlags(s) {
-        const f = [];
-        const m = s.metrics || {};
-        const gt = Number(m.goTotal || 0);
-        const nt = Number(m.noGoTotal || 0);
-        const goAcc = gt > 0 ? Number(m.goHits || 0) / gt : 0;
-        const faRate = nt > 0 ? Number(m.noGoFalseAlarms || 0) / nt : 1;
-        if (Number(m.maxTier || 1) >= 3 && goAcc >= 0.85 && faRate <= 0.12) f.push("ceiling_mastery");
-        if (Number(m.blankTaps || 0) >= 12) f.push("retry_burst");
-        return f;
-      }
     }
   };
 
@@ -606,8 +571,7 @@
       { gid: "bento-belt", mode: "1p", pts: [64, 71, 76, 83, 86, 91], secs: [30, 42, 50, 58, 67, 75], rts: [[980, 1020, 1100, 1250, 1340, 1490], [790, 810, 800, 830, 820, 860]] },
       { gid: "boing-putt", mode: "daily", pts: [52, 60, 68, 72, 80, 86], secs: [2.1, 1.5, 1.0, 0.5, 0.0, -0.3], rts: [[1750, 1800, 1900, 2000, 2050, 2100], [1390, 1420, 1440, 1410, 1480, 1460]] },
       { gid: "pebble-isle", mode: "daily", pts: [61, 68, 72, 79, 83, 89], secs: [12, 20, 26, 33, 41, 50], rts: [[2400, 2300, 2500, 2600, 2450, 2550], [2100, 2050, 2080, 2120, 2090, 2150]] },
-      { gid: "sprout-lab", mode: "meadow", pts: [38, 48, 56, 68, 76, 88], secs: [1, 2, 2, 3, 4, 5], rts: [[1800, 1900, 2000, 1950, 2100, 2050], [1600, 1650, 1620, 1700, 1680, 1660]] },
-      { gid: "owlbeam", mode: "daily", pts: [62, 69, 75, 81, 87, 93], secs: [1180, 1090, 1010, 920, 840, 770], rts: [[940, 980, 1050, 1210, 1300, 1410], [720, 740, 735, 765, 755, 780]] }
+      { gid: "sprout-lab", mode: "meadow", pts: [38, 48, 56, 68, 76, 88], secs: [1, 2, 2, 3, 4, 5], rts: [[1800, 1900, 2000, 1950, 2100, 2050], [1600, 1650, 1620, 1700, 1680, 1660]] }
     ];
     const samples = [];
     for (let i = 0; i < 6; i++) {

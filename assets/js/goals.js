@@ -63,11 +63,6 @@
       { id: "box_hide", icon: "📦", label: "Hide in the Cardboard Box" },
       { id: "grab_coin", icon: "🍪", label: "Collect a Cookie Coin" },
       { id: "ghost_room", icon: "🙈", label: "Clear a room with 0 alerts" }
-    ],
-    "owlbeam": [
-      { id: "catch_5", icon: "✉", label: "Catch 5 matching lanterns" },
-      { id: "weathervane_streak", icon: "🧭", label: "Pass a Weathervane flip with 3× streak" },
-      { id: "reach_nest", icon: "☾", label: "Land at the Starlight Nest" }
     ]
   };
 
