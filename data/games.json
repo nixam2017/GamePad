@@ -78,9 +78,9 @@
       "thumbnail": "./games/suncast/cover.svg",
       "controls": [
         "Click / Tap squares on the 2D Layer Slice editor — Place or remove maple blocks",
-        "Tap a shadow pixel on either wall — Jump straight to that layer & spotlight its ray",
-        "1–5 keys or Layer buttons — Switch height slice · Q/E or Peek Spin — Rotate view",
-        "Z — Undo · H — Ray Hint · R — Reset · M — Mute sound"
+        "Vertical 5→1 stack, ↑/↓, mouse wheel, or tap either 3D wall row — Switch layer",
+        "X — X-Ray fade upper layers · Q/E or Peek Spin — Rotate view",
+        "? — Quick guide · Z — Undo · H — Ray Hint · R — Reset · M — Mute"
       ],
       "aspectRatio": "16:10",
       "players": "1 Player",

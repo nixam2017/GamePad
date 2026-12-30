@@ -164,12 +164,16 @@
   const canvas = $("sc-canvas"), ctx = canvas.getContext("2d");
   const modePlayBtn = $("mode-play-btn"), modeDailyBtn = $("mode-daily-btn"), modeStudioBtn = $("mode-studio-btn");
   const pairChip = $("pair-chip"), stagesBtn = $("stages-btn"), undoBtn = $("undo-btn");
-  const hintBtn = $("hint-btn"), soundBtn = $("sound-btn"), resetBtn = $("reset-btn");
-  const blocksPill = $("blocks-pill"), spinBtn = $("spin-btn"), clearLayerBtn = $("clear-layer-btn");
+  const hintBtn = $("hint-btn"), helpBtn = $("help-btn"), soundBtn = $("sound-btn"), resetBtn = $("reset-btn");
+  const blocksPill = $("blocks-pill"), xrayBtn = $("xray-btn"), spinBtn = $("spin-btn"), clearLayerBtn = $("clear-layer-btn");
+  const wallHoverChip = $("wall-hover-chip");
+  const starterTip = $("starter-tip"), starterTipText = $("starter-tip-text"), starterTipClose = $("starter-tip-close");
   const leftLabel = $("left-label"), rightLabel = $("right-label"), matchPill = $("match-pill");
+  const topAxisTag = $("top-axis-tag"), sideAxisTag = $("side-axis-tag");
   const layerBtns = $("layer-btns"), topMarkers = $("top-markers"), sideMarkers = $("side-markers"), sliceGrid = $("slice-grid");
   const studioBar = $("studio-bar"), studioShareBtn = $("studio-share-btn"), studioClearBtn = $("studio-clear-btn");
   const stagesDrawer = $("stages-drawer"), stagesCloseBtn = $("stages-close-btn"), stagesList = $("stages-list");
+  const helpDrawer = $("help-drawer"), helpCloseBtn = $("help-close-btn");
   const winOverlay = $("win-overlay"), winBadge = $("win-badge"), winTitle = $("win-title"), winCrown = $("win-crown");
   const winStats = $("win-stats"), winCard = $("win-card"), winShareBtn = $("win-share-btn");
   const winTrimBtn = $("win-trim-btn"), winNextBtn = $("win-next-btn"), winFeedback = $("win-feedback");
@@ -178,7 +182,8 @@
   let mode = "play", stageIdx = 0, dailySeed = todayUtcSeed(), customMeta = null;
   let N = 5, grid = [], targetL = [], targetR = [], minBlocks = 0;
   let leftKey = null, rightKey = null, leftName = "Left", rightName = "Right", leftIcon = "L", rightIcon = "R";
-  let activeY = 0, hoverCell = null, hintCell = null, undoStack = [];
+  let activeY = 0, hoverCell = null, hoverWallY = null, hintCell = null, guideCell = null, undoStack = [];
+  let xray = false, tipDismissed = false, nextPulseY = -1, editsThisStage = 0, lastWheelAt = 0;
   let won = false, spinAngle = 0, targetSpin = 0, autoSpin = false, prevWallL = false, prevWallR = false;
   let popMap = new Map(), particles = [], wallHits = [];
   let lastEditAt = Date.now(), lastCellKey = "", sameCellRun = 0, simT = 0;
@@ -230,7 +235,9 @@
     }
     minBlocks = calcMinBlocks(targetL, targetR);
     activeY = cfg.startY !== undefined ? cfg.startY : 0;
-    undoStack = []; hoverCell = null; hintCell = null; won = false;
+    undoStack = []; hoverCell = null; hoverWallY = null; hintCell = null; won = false;
+    guideCell = cfg.guideCell || null;
+    nextPulseY = -1; editsThisStage = 0;
     autoSpin = false; spinAngle = 0; targetSpin = 0; popMap.clear(); particles = [];
     prevWallL = false; prevWallR = false; lastCellKey = ""; sameCellRun = 0;
     lastEditAt = Date.now();
@@ -253,7 +260,8 @@
       loadPuzzle({ n: 5, L: parseMask(a.rows), R: parseMask(b.rows), leftKey: st.pair[0], rightKey: st.pair[1], leftName: a.name, rightName: b.name, leftIcon: a.icon, rightIcon: b.icon, startY: 0 });
     } else {
       const startY = st.id === "c1" ? 2 : 0;
-      loadPuzzle({ n: st.n, L: parseMask(st.left), R: parseMask(st.right), leftName: st.leftName, rightName: st.rightName, leftIcon: st.leftIcon, rightIcon: st.rightIcon, preset: st.preset, startY });
+      const gCell = st.id === "c1" ? { x: 1, y: 2, z: 1 } : null;
+      loadPuzzle({ n: st.n, L: parseMask(st.left), R: parseMask(st.right), leftName: st.leftName, rightName: st.rightName, leftIcon: st.leftIcon, rightIcon: st.rightIcon, preset: st.preset, startY, guideCell: gCell });
     }
   }
 
@@ -300,10 +308,13 @@
     undoStack.push(cloneGrid(grid));
     if (undoStack.length > 40) undoStack.shift();
 
+    const wasLayerOk = before.L[activeY].every((v, zi) => v === targetL[activeY][zi]) && before.R[activeY].every((v, xi) => v === targetR[activeY][xi]);
     const next = grid[activeY][z][x] ? 0 : 1;
     grid[activeY][z][x] = next;
     popMap.set(`${x},${activeY},${z}`, 1);
     hintCell = null;
+    guideCell = null;
+    editsThisStage += 1;
 
     const after = computeCast(grid);
     const nowMatchedL = after.L[activeY][z] === targetL[activeY][z];
@@ -326,7 +337,19 @@
 
     knock(activeY, next === 1);
     const aL = wallStats(after.L, targetL), aR = wallStats(after.R, targetR);
+    const nowLayerOk = after.L[activeY].every((v, zi) => v === targetL[activeY][zi]) && after.R[activeY].every((v, xi) => v === targetR[activeY][xi]);
     if (mode !== "studio") {
+      if (nowLayerOk && !wasLayerOk && !(aL.ok && aR.ok)) {
+        // Softly pulse the next unfinished floor (never yank activeY unexpectedly!)
+        nextPulseY = -1;
+        for (let yy = 0; yy < N; yy++) {
+          if (yy === activeY) continue;
+          const okY = after.L[yy].every((v, zi) => v === targetL[yy][zi]) && after.R[yy].every((v, xi) => v === targetR[yy][xi]);
+          if (!okY) { nextPulseY = yy; break; }
+        }
+      } else if (activeY === nextPulseY) {
+        nextPulseY = -1;
+      }
       if (aL.ok && !bL.ok) chime([392, 493.88, 587.33], 0.06);
       if (aR.ok && !bR.ok) chime([440, 554.37, 659.25], 0.06);
       if (aL.ok && aR.ok) onSolved(after.count);
@@ -415,25 +438,43 @@
 
     leftLabel.textContent = `${leftIcon} ${leftName}`;
     rightLabel.textContent = `${rightIcon} ${rightName}`;
+    if (topAxisTag) topAxisTag.textContent = `▲ ${rightIcon} ${rightName}`;
+    if (sideAxisTag) sideAxisTag.textContent = "◄";
+    if (starterTip && starterTipText) {
+      const showTip = !tipDismissed && mode === "play" && stageIdx <= 1 && !won;
+      starterTip.classList.toggle("hidden", !showTip);
+      if (showTip) {
+        starterTipText.innerHTML = stageIdx === 0
+          ? `One block casts <strong>both</strong> walls — tap the glowing square!`
+          : `Ride the <strong>5→1 floor stack</strong> (or ↑/↓ &amp; wall clicks) to match every row.`;
+      }
+    }
     matchPill.textContent = mode === "studio" ? `${count} blocks live` : `${sL.matched}/${sL.need} · ${sR.matched}/${sR.need}`;
     blocksPill.textContent = mode === "studio" ? `Studio · ${count} blocks` : `${count} / ${minBlocks} min`;
     undoBtn.disabled = undoStack.length === 0 || (won && mode !== "studio");
     hintBtn.classList.toggle("hidden", mode === "studio");
     studioBar.classList.toggle("hidden", mode !== "studio");
 
-    // Layer tabs
+    // Vertical elevator stack (TOP = N down to BASE = 1, matching 3D tower height!)
     layerBtns.innerHTML = "";
-    for (let y = 0; y < N; y++) {
+    for (let y = N - 1; y >= 0; y--) {
       const btn = document.createElement("button");
       btn.type = "button";
-      const ok = mode !== "studio" && L[y].every((v, z) => v === targetL[y][z]) && R[y].every((v, x) => v === targetR[y][x]);
-      const err = mode !== "studio" && !ok && (L[y].some((v, z) => v !== targetL[y][z]) || R[y].some((v, x) => v !== targetR[y][x]));
-      btn.className = "sc-layer-btn" + (y === activeY ? " active" : "") + (ok ? " layer-ok" : (err ? " has-err" : "")) + (hintCell && hintCell.y === y ? " hint-pulse" : "");
-      btn.textContent = String(y + 1);
-      btn.setAttribute("aria-label", `Height layer ${y + 1}`);
+      const lExtra = L[y].some((v, z) => !targetL[y][z] && v);
+      const lMiss = L[y].some((v, z) => targetL[y][z] && !v);
+      const rExtra = R[y].some((v, x) => !targetR[y][x] && v);
+      const rMiss = R[y].some((v, x) => targetR[y][x] && !v);
+      const lState = mode === "studio" ? (L[y].some(Boolean) ? "ok" : "idle") : (lExtra ? "extra" : (lMiss ? "miss" : "ok"));
+      const rState = mode === "studio" ? (R[y].some(Boolean) ? "ok" : "idle") : (rExtra ? "extra" : (rMiss ? "miss" : "ok"));
+      const ok = mode !== "studio" && lState === "ok" && rState === "ok";
+      btn.className = "sc-layer-btn" + (y === activeY ? " active" : "") + (ok ? " layer-ok" : "") +
+        (hintCell && hintCell.y === y ? " hint-pulse" : "") + (nextPulseY === y && y !== activeY ? " next-pulse" : "");
+      btn.innerHTML = `<span class="ev-dot l ${lState}" aria-hidden="true"></span><span class="ev-num">${y + 1}</span><span class="ev-dot r ${rState}" aria-hidden="true"></span>`;
+      btn.setAttribute("aria-label", `Height layer ${y + 1}, left ${lState}, right ${rState}`);
       btn.addEventListener("click", () => {
         if (activeY !== y) {
           activeY = y;
+          if (nextPulseY === y) nextPulseY = -1;
           if (window.GamePadTelemetry && mode !== "studio") window.GamePadTelemetry.inc("sliceSwitches");
           renderEditor(); syncHud();
         }
@@ -441,8 +482,9 @@
       layerBtns.appendChild(btn);
     }
 
+    const cellPx = N === 5 ? 46 : 58;
     // Top axis markers (Right wall X)
-    topMarkers.style.gridTemplateColumns = `repeat(${N}, ${N === 5 ? 50 : 60}px)`;
+    topMarkers.style.gridTemplateColumns = `repeat(${N}, ${cellPx}px)`;
     topMarkers.innerHTML = "";
     for (let x = 0; x < N; x++) {
       const m = document.createElement("div");
@@ -456,7 +498,7 @@
     }
 
     // Side axis markers (Left wall Z)
-    sideMarkers.style.gridTemplateRows = `repeat(${N}, ${N === 5 ? 50 : 60}px)`;
+    sideMarkers.style.gridTemplateRows = `repeat(${N}, ${cellPx}px)`;
     sideMarkers.innerHTML = "";
     for (let z = 0; z < N; z++) {
       const m = document.createElement("div");
@@ -470,7 +512,6 @@
     }
 
     // 2D Zero-Occlusion Slice Grid
-    const cellPx = N === 5 ? 50 : 60;
     sliceGrid.style.gridTemplateColumns = `repeat(${N}, ${cellPx}px)`;
     sliceGrid.innerHTML = "";
     for (let z = 0; z < N; z++) {
@@ -482,8 +523,14 @@
         const conflict = mode !== "studio" && filled && (!targetL[activeY][z] || !targetR[activeY][x]);
         const isHi = hoverCell && (hoverCell.x === x || hoverCell.z === z);
         const isHint = hintCell && hintCell.y === activeY && hintCell.x === x && hintCell.z === z;
+        const isGuide = guideCell && guideCell.y === activeY && editsThisStage === 0;
+        const isGuideTgt = isGuide && guideCell.x === x && guideCell.z === z;
+        const isGuideRow = isGuide && guideCell.z === z && !isGuideTgt;
+        const isGuideCol = isGuide && guideCell.x === x && !isGuideTgt;
         b.style.width = `${cellPx}px`; b.style.height = `${cellPx}px`;
-        b.className = "sc-cell" + (filled ? " filled" : "") + (below ? " below-ghost" : "") + (conflict ? " conflict" : "") + (isHi ? " ray-hi" : "") + (isHint ? " hint-hi" : "");
+        b.className = "sc-cell" + (filled ? " filled" : "") + (below ? " below-ghost" : "") +
+          (conflict ? " conflict" : "") + (isHi ? " ray-hi" : "") + (isHint ? " hint-hi" : "") +
+          (isGuideTgt ? " guide-target" : (isGuideRow ? " guide-row" : (isGuideCol ? " guide-col" : "")));
         b.setAttribute("role", "gridcell");
         b.setAttribute("aria-label", `Layer ${activeY + 1}, row ${z + 1}, column ${x + 1}, ${filled ? "block placed" : "empty"}`);
         b.addEventListener("pointerenter", () => { hoverCell = { x, y: activeY, z }; Array.from(sliceGrid.children).forEach((el, idx) => el.classList.toggle("ray-hi", (idx % N) === x || Math.floor(idx / N) === z)); });
@@ -503,10 +550,11 @@
     soundBtn.classList.toggle("muted-off", !!save.muted);
     soundBtn.setAttribute("aria-pressed", String(!save.muted));
     spinBtn.classList.toggle("active", autoSpin || Math.abs(targetSpin) > 0.01);
+    if (xrayBtn) { xrayBtn.classList.toggle("active", xray); xrayBtn.setAttribute("aria-pressed", String(xray)); }
     const { L, R, count } = computeCast(grid);
     const sL = wallStats(L, targetL), sR = wallStats(R, targetR);
     window.__GAME_STATE__ = {
-      mode, stageIdx, n: N, activeY, blocks: count, minBlocks,
+      mode, stageIdx, n: N, activeY, xray, blocks: count, minBlocks,
       leftMatched: sL.matched, leftNeed: sL.need, rightMatched: sR.matched, rightNeed: sR.need,
       leftOk: sL.ok, rightOk: sR.ok, won
     };
@@ -650,6 +698,30 @@
       if (sR.ok && mode !== "studio" && rightKey) {
         drawShapeFlair(rightKey, (x, y) => iso(x, y, -0.85, 0, cx, cy, ux, uy, uz));
       }
+
+      // Glowing horizontal Layer Scanner band across BOTH 3D shadow walls!
+      if (!won) {
+        const drawBand = (yRow, strokeCol, fillCol, lw) => {
+          const bL = [
+            iso(-0.86, yRow, -0.02, 0, cx, cy, ux, uy, uz),
+            iso(-0.86, yRow, N - 0.04, 0, cx, cy, ux, uy, uz),
+            iso(-0.86, yRow + 0.94, N - 0.04, 0, cx, cy, ux, uy, uz),
+            iso(-0.86, yRow + 0.94, -0.02, 0, cx, cy, ux, uy, uz)
+          ];
+          const bR = [
+            iso(-0.02, yRow, -0.86, 0, cx, cy, ux, uy, uz),
+            iso(N - 0.04, yRow, -0.86, 0, cx, cy, ux, uy, uz),
+            iso(N - 0.04, yRow + 0.94, -0.86, 0, cx, cy, ux, uy, uz),
+            iso(-0.02, yRow + 0.94, -0.86, 0, cx, cy, ux, uy, uz)
+          ];
+          drawPoly(bL, fillCol, strokeCol, lw);
+          drawPoly(bR, fillCol, strokeCol, lw);
+        };
+        drawBand(activeY, "#2c2419", "rgba(254, 243, 199, 0.14)", 2.8);
+        if (hoverWallY !== null && hoverWallY !== activeY) {
+          drawBand(hoverWallY, "rgba(217, 119, 6, 0.85)", "rgba(254, 240, 138, 0.22)", 2.2);
+        }
+      }
       void wallDist;
     }
 
@@ -688,11 +760,28 @@
     }
     cubes.sort((a, b) => a.depth - b.depth);
 
-    cubes.forEach((cb) => {
+    const drawSlicePlane = () => {
+      if (won) return;
+      const ly = [
+        iso(-0.5, activeY + 0.03, -0.5, spinAngle, cx, cy, ux, uy, uz),
+        iso(N - 0.5, activeY + 0.03, -0.5, spinAngle, cx, cy, ux, uy, uz),
+        iso(N - 0.5, activeY + 0.03, N - 0.5, spinAngle, cx, cy, ux, uy, uz),
+        iso(-0.5, activeY + 0.03, N - 0.5, spinAngle, cx, cy, ux, uy, uz)
+      ];
+      ctx.save();
+      drawPoly(ly, "rgba(254, 240, 138, 0.22)", "rgba(180, 83, 9, 0.72)", 2);
+      ctx.restore();
+    };
+
+    const lowerCubes = cubes.filter((c) => c.y < activeY);
+    const upperCubes = cubes.filter((c) => c.y >= activeY);
+
+    const drawOneCube = (cb) => {
       const k = `${cb.x},${cb.y},${cb.z}`;
       const pop = popMap.get(k) || 0;
       const sc = 1 + Math.sin(pop * Math.PI) * 0.14;
       const isAct = cb.y === activeY && !won;
+      const isAbove = xray && !won && cb.y > activeY;
       const isHover = hoverCell && hoverCell.x === cb.x && hoverCell.y === cb.y && hoverCell.z === cb.z;
       const x0 = cb.x - 0.44 * sc, x1 = cb.x + 0.44 * sc;
       const z0 = cb.z - 0.44 * sc, z1 = cb.z + 0.44 * sc;
@@ -707,44 +796,41 @@
       const p011 = iso(x0, y1, z1, spinAngle, cx, cy, ux, uy, uz);
 
       // Draw all 3 camera-facing faces cleanly across full 360° turntable rotation!
-      const cTop = isHover ? "#ffe596" : (isAct ? "#f7d99f" : "#ebd09c");
-      const cSideA = isHover ? "#f5b841" : (isAct ? "#dfa259" : "#cf9a5a");
-      const cSideB = isHover ? "#d98c1e" : (isAct ? "#bd7e37" : "#ad783d");
-      const edge = isHover ? "#78350f" : "#7c5224";
+      ctx.save();
+      if (isAbove) ctx.globalAlpha = 0.22;
+      const cTop = isHover ? "#ffe596" : (isAct ? "#fde68a" : "#ebd09c");
+      const cSideA = isHover ? "#f5b841" : (isAct ? "#e6a94e" : "#cf9a5a");
+      const cSideB = isHover ? "#d98c1e" : (isAct ? "#c78228" : "#ad783d");
+      const edge = isHover ? "#78350f" : (isAct ? "#78350f" : "#7c5224");
       const sideFaces = [
         { pts: [p001, p101, p111, p011], fill: cSideA, d: p001[1] + p101[1] },
         { pts: [p100, p101, p111, p110], fill: cSideB, d: p100[1] + p101[1] },
         { pts: [p000, p001, p011, p010], fill: cSideB, d: p000[1] + p001[1] },
         { pts: [p000, p100, p110, p010], fill: cSideA, d: p000[1] + p100[1] }
       ].sort((a, b) => a.d - b.d).slice(2);
-      sideFaces.forEach((f) => drawPoly(f.pts, f.fill, edge, 1.4));
-      drawPoly([p010, p110, p111, p011], cTop, edge, 1.4);
-    });
-
-    // Active Layer translucent slice outline + hover ray lasers!
-    if (!won) {
-      const ly = [
-        iso(-0.5, activeY + 0.02, -0.5, spinAngle, cx, cy, ux, uy, uz),
-        iso(N - 0.5, activeY + 0.02, -0.5, spinAngle, cx, cy, ux, uy, uz),
-        iso(N - 0.5, activeY + 0.02, N - 0.5, spinAngle, cx, cy, ux, uy, uz),
-        iso(-0.5, activeY + 0.02, N - 0.5, spinAngle, cx, cy, ux, uy, uz)
-      ];
-      ctx.save(); ctx.setLineDash([6, 5]);
-      drawPoly(ly, null, "rgba(44,36,25,0.45)", 1.6);
+      sideFaces.forEach((f) => drawPoly(f.pts, f.fill, edge, isAbove ? 1 : 1.4));
+      drawPoly([p010, p110, p111, p011], cTop, edge, isAbove ? 1 : 1.4);
       ctx.restore();
-    }
-    if (hoverCell && showWalls) {
-      const hp = iso(hoverCell.x, hoverCell.y + 0.45, hoverCell.z, 0, cx, cy, ux, uy, uz);
-      const lp = iso(-0.85, hoverCell.y + 0.45, hoverCell.z + 0.45, 0, cx, cy, ux, uy, uz);
-      const rp = iso(hoverCell.x + 0.45, hoverCell.y + 0.45, -0.85, 0, cx, cy, ux, uy, uz);
-      ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 2.2;
-      ctx.strokeStyle = "rgba(217,119,6,0.75)";
+    };
+
+    lowerCubes.forEach(drawOneCube);
+    drawSlicePlane();
+    upperCubes.forEach(drawOneCube);
+
+    // Stage 1 / hover guide rays in 3D space!
+    const focusCell = hoverCell || (guideCell && guideCell.y === activeY && editsThisStage === 0 ? guideCell : null);
+    if (focusCell && showWalls) {
+      const hp = iso(focusCell.x, focusCell.y + 0.45, focusCell.z, 0, cx, cy, ux, uy, uz);
+      const lp = iso(-0.85, focusCell.y + 0.45, focusCell.z + 0.45, 0, cx, cy, ux, uy, uz);
+      const rp = iso(focusCell.x + 0.45, focusCell.y + 0.45, -0.85, 0, cx, cy, ux, uy, uz);
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "rgba(217,119,6,0.85)";
       ctx.beginPath(); ctx.moveTo(hp[0], hp[1]); ctx.lineTo(lp[0], lp[1]); ctx.stroke();
-      ctx.strokeStyle = "rgba(37,99,235,0.72)";
+      ctx.strokeStyle = "rgba(37,99,235,0.82)";
       ctx.beginPath(); ctx.moveTo(hp[0], hp[1]); ctx.lineTo(rp[0], rp[1]); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "rgba(255,229,140,0.6)"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(hp[0], hp[1], 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,229,140,0.72)"; ctx.strokeStyle = "#92400e"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(hp[0], hp[1], 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
     // Wall headings & confetti
@@ -771,23 +857,62 @@
     return inside;
   }
 
-  canvas.addEventListener("pointerdown", (e) => {
+  function stepLayer(delta) {
+    const next = Math.max(0, Math.min(N - 1, activeY + delta));
+    if (next !== activeY) {
+      activeY = next;
+      if (nextPulseY === next) nextPulseY = -1;
+      if (window.GamePadTelemetry && mode !== "studio") window.GamePadTelemetry.inc("sliceSwitches");
+      renderEditor(); syncHud();
+    }
+  }
+
+  function wallHitAt(e) {
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min(rect.width / CW, rect.height / CH);
     const ox = rect.left + (rect.width - CW * scale) / 2;
     const oy = rect.top + (rect.height - CH * scale) / 2;
     const px = (e.clientX - ox) / scale, py = (e.clientY - oy) / scale;
     for (let i = wallHits.length - 1; i >= 0; i--) {
-      const wh = wallHits[i];
-      if (pointInPoly(px, py, wh.pts)) {
-        activeY = wh.y;
-        hoverCell = wh.wall === "L" ? { x: 0, y: wh.y, z: wh.c } : { x: wh.c, y: wh.y, z: 0 };
-        if (window.GamePadTelemetry && mode !== "studio") window.GamePadTelemetry.inc("sliceSwitches");
-        renderEditor(); syncHud();
-        return;
+      if (pointInPoly(px, py, wallHits[i].pts)) return wallHits[i];
+    }
+    return null;
+  }
+
+  canvas.addEventListener("pointermove", (e) => {
+    const wh = wallHitAt(e);
+    hoverWallY = wh ? wh.y : null;
+    if (wallHoverChip) {
+      if (wh && !won) {
+        wallHoverChip.textContent = wh.y === activeY ? `Layer ${wh.y + 1} (active)` : `Jump to Layer ${wh.y + 1}`;
+        wallHoverChip.classList.remove("hidden");
+      } else {
+        wallHoverChip.classList.add("hidden");
       }
     }
   });
+  canvas.addEventListener("pointerleave", () => {
+    hoverWallY = null;
+    if (wallHoverChip) wallHoverChip.classList.add("hidden");
+  });
+  canvas.addEventListener("pointerdown", (e) => {
+    const wh = wallHitAt(e);
+    if (!wh) return;
+    activeY = wh.y;
+    hoverCell = wh.wall === "L" ? { x: 0, y: wh.y, z: wh.c } : { x: wh.c, y: wh.y, z: 0 };
+    if (nextPulseY === wh.y) nextPulseY = -1;
+    if (window.GamePadTelemetry && mode !== "studio") window.GamePadTelemetry.inc("sliceSwitches");
+    renderEditor(); syncHud();
+  });
+  const onWheelLayer = (e) => {
+    const now = Date.now();
+    if (now - lastWheelAt < 110 || Math.abs(e.deltaY) < 6) return;
+    e.preventDefault();
+    lastWheelAt = now;
+    stepLayer(e.deltaY < 0 ? 1 : -1);
+  };
+  canvas.addEventListener("wheel", onWheelLayer, { passive: false });
+  sliceGrid.addEventListener("wheel", onWheelLayer, { passive: false });
 
   function renderStagesDrawer() {
     stagesList.innerHTML = "";
@@ -817,6 +942,10 @@
     renderEditor(); syncHud();
   });
   hintBtn.addEventListener("click", findRayHint);
+  if (helpBtn) helpBtn.addEventListener("click", () => helpDrawer.classList.remove("hidden"));
+  if (helpCloseBtn) helpCloseBtn.addEventListener("click", () => helpDrawer.classList.add("hidden"));
+  if (starterTipClose) starterTipClose.addEventListener("click", () => { tipDismissed = true; starterTip.classList.add("hidden"); });
+  if (xrayBtn) xrayBtn.addEventListener("click", () => { xray = !xray; syncHud(); });
   soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); syncHud(); });
   resetBtn.addEventListener("click", () => {
     if (mode === "play") openCampaign(stageIdx);
@@ -864,6 +993,11 @@
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
     if (k >= "1" && k <= String(N)) { activeY = Number(k) - 1; renderEditor(); syncHud(); }
+    else if (k === "arrowup" || k === "w") stepLayer(1);
+    else if (k === "arrowdown" || k === "s") stepLayer(-1);
+    else if (k === "x" && xrayBtn) xrayBtn.click();
+    else if (k === "?" && helpDrawer) helpDrawer.classList.toggle("hidden");
+    else if (k === "escape") { stagesDrawer.classList.add("hidden"); if (helpDrawer) helpDrawer.classList.add("hidden"); }
     else if (k === "q" || k === "e") { targetSpin += k === "e" ? Math.PI / 2 : -Math.PI / 2; autoSpin = false; if (window.GamePadTelemetry && mode !== "studio") window.GamePadTelemetry.inc("peekTurns"); }
     else if (k === "z") undoBtn.click();
     else if (k === "h") hintBtn.click();
