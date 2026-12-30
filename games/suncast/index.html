@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SUNCAST — Dual-Shadow Sculpting</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="sc-shell">
+    <header class="sc-topbar">
+      <div class="sc-left">
+        <span class="sc-wordmark">☀️ SUNCAST</span>
+        <div class="sc-modes" role="tablist" aria-label="Game Mode">
+          <button id="mode-play-btn" class="sc-pill active" type="button" role="tab" aria-selected="true">Sculpt</button>
+          <button id="mode-daily-btn" class="sc-pill" type="button" role="tab" aria-selected="false">Daily</button>
+          <button id="mode-studio-btn" class="sc-pill" type="button" role="tab" aria-selected="false">Studio</button>
+        </div>
+      </div>
+      <div class="sc-actions">
+        <span id="pair-chip" class="sc-chip" aria-live="polite">1/8</span>
+        <button id="stages-btn" class="sc-btn" type="button" title="Choose sculpture">Stages</button>
+        <button id="undo-btn" class="sc-btn" type="button" title="Undo (Z)">Undo</button>
+        <button id="hint-btn" class="sc-btn" type="button" title="Highlight a helpful layer (H)">Ray Hint</button>
+        <button id="sound-btn" class="sc-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="reset-btn" class="sc-btn accent" type="button" title="Clear sculpture (R)">Reset</button>
+      </div>
+    </header>
+
+    <main class="sc-main">
+      <!-- Live 3D Isometric Pedestal + Left/Right Glowing Shadow Walls -->
+      <section class="sc-stage-wrap" aria-label="3D maple sculpture and shadow walls">
+        <canvas id="sc-canvas" width="760" height="580" aria-label="Interactive shadow pedestal"></canvas>
+        <div class="sc-stage-bar">
+          <span id="blocks-pill" class="sc-mini-pill">0 / 0 blocks</span>
+          <button id="spin-btn" class="sc-mini-btn" type="button" title="Peek angle (Q/E)">⟳ Peek Spin</button>
+          <button id="clear-layer-btn" class="sc-mini-btn" type="button" title="Clear active slice">Clear Layer</button>
+        </div>
+      </section>
+
+      <!-- Zero-Occlusion 2D Layer Slice Blueprint Editor -->
+      <aside class="sc-editor" aria-label="Layer slice editor">
+        <div class="sc-ed-head">
+          <div class="sc-target-labels">
+            <span class="sc-wall-dot left" aria-hidden="true"></span>
+            <span id="left-label">Left</span>
+            <span class="sc-plus">+</span>
+            <span class="sc-wall-dot right" aria-hidden="true"></span>
+            <span id="right-label">Right</span>
+          </div>
+          <div id="match-pill" class="sc-match-pill">0/0 · 0/0</div>
+        </div>
+
+        <div class="sc-layer-bar" role="group" aria-label="Select height layer">
+          <span class="sc-layer-title">Layer</span>
+          <div id="layer-btns" class="sc-layer-btns"></div>
+        </div>
+
+        <div class="sc-grid-frame">
+          <div id="top-markers" class="sc-top-markers" aria-hidden="true"></div>
+          <div class="sc-grid-row">
+            <div id="side-markers" class="sc-side-markers" aria-hidden="true"></div>
+            <div id="slice-grid" class="sc-slice-grid" role="grid" aria-label="Active layer blocks"></div>
+          </div>
+        </div>
+
+        <div class="sc-legend" aria-label="Shadow state guide">
+          <span><i class="lg matched"></i>Matched</span>
+          <span><i class="lg need"></i>Missing</span>
+          <span><i class="lg extra"></i>Extra</span>
+        </div>
+
+        <div id="studio-bar" class="sc-studio-bar hidden">
+          <button id="studio-share-btn" class="sc-mbtn primary" type="button">Share Mystery #sc=</button>
+          <button id="studio-clear-btn" class="sc-mbtn" type="button">Clear All</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Stages Picker Drawer -->
+    <div id="stages-drawer" class="sc-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stages-title">
+      <div class="sc-card wide">
+        <div class="sc-card-head">
+          <h2 id="stages-title">Sculpture Gallery</h2>
+          <button id="stages-close-btn" class="sc-btn" type="button" aria-label="Close stages">×</button>
+        </div>
+        <div id="stages-list" class="sc-stages-grid"></div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="win-overlay" class="sc-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="sc-card">
+        <div id="win-badge" class="sc-badge">DUAL SHADOW MATCH!</div>
+        <h2 id="win-title">Perfect Illusion!</h2>
+        <div id="win-crown" class="sc-crown" aria-hidden="true">☀️</div>
+        <div id="win-stats" class="sc-stats"></div>
+        <pre id="win-card" class="sc-postcard"></pre>
+        <div class="sc-modal-actions">
+          <button id="win-share-btn" class="sc-mbtn" type="button">Copy Card</button>
+          <button id="win-trim-btn" class="sc-mbtn hidden" type="button">Try Minimal</button>
+          <button id="win-next-btn" class="sc-mbtn primary" type="button">Next Sculpture</button>
+        </div>
+        <div id="win-feedback" class="sc-feedback" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="../../assets/js/goals.js"></script>
+  <script defer src="../../assets/js/telemetry.js"></script>
+  <script defer src="./game.js"></script>
+</body>
+</html>

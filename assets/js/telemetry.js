@@ -153,6 +153,39 @@
         if ((m.newSecrets || 0) + (m.newPhenom || 0) >= 3 || (m.uniqueBrushCount || 0) >= 10) f.push("ceiling_mastery");
         return f;
       }
+    },
+    "suncast": {
+      title: "SUNCAST",
+      domain: "3D Spatial Projection & Set Cover",
+      brainProfiles: "All · STEM Spatial (Uttal g=0.47) · Gifted/2e (Minimal Block) · ASD/Dyslexia (Zero-Text)",
+      aim: "Solve dual-shadow silhouettes cleanly with fewer cross-axis breaks and higher minimal-block efficiency.",
+      primaryLabel: "Spatial Efficiency",
+      primaryUnit: "%",
+      higherIsBetter: true,
+      secondaryLabel: "Cross-Axis Breaks",
+      secondaryUnit: "",
+      compute(s) {
+        const m = s.metrics || {};
+        const solved = Number(m.solved || 0);
+        const edits = Number(m.edits || 0);
+        if (solved === 0 && edits === 0) return { primaryScore: null, secondaryMetric: null, errRate: 0 };
+        const eff = Number(m.blocksUsed || 0) > 0 && Number(m.minBlocksSum || 0) > 0
+          ? Math.min(1, Number(m.minBlocksSum) / Number(m.blocksUsed))
+          : 0.7;
+        const confRate = edits > 0 ? Math.min(1, Number(m.conflictResolutions || 0) / edits) : 0.7;
+        const breaks = Number(m.crossAxisBreaks || 0);
+        const primary = solved > 0
+          ? Math.round(100 * (0.65 * eff + 0.35 * confRate))
+          : Math.max(10, Math.round(100 * confRate - Math.min(40, breaks * 5)));
+        return { primaryScore: Math.max(0, Math.min(100, primary)), secondaryMetric: breaks, errRate: edits > 0 ? breaks / edits : 0 };
+      },
+      extraFlags(s) {
+        const f = [];
+        const m = s.metrics || {};
+        if (Number(m.minimalWins || 0) >= 1 && Number(m.maxSize || 3) >= 5) f.push("ceiling_mastery");
+        if (Number(m.sameCellFlips || 0) >= 10) f.push("retry_burst");
+        return f;
+      }
     }
   };
 
@@ -571,7 +604,8 @@
       { gid: "bento-belt", mode: "1p", pts: [64, 71, 76, 83, 86, 91], secs: [30, 42, 50, 58, 67, 75], rts: [[980, 1020, 1100, 1250, 1340, 1490], [790, 810, 800, 830, 820, 860]] },
       { gid: "boing-putt", mode: "daily", pts: [52, 60, 68, 72, 80, 86], secs: [2.1, 1.5, 1.0, 0.5, 0.0, -0.3], rts: [[1750, 1800, 1900, 2000, 2050, 2100], [1390, 1420, 1440, 1410, 1480, 1460]] },
       { gid: "pebble-isle", mode: "daily", pts: [61, 68, 72, 79, 83, 89], secs: [12, 20, 26, 33, 41, 50], rts: [[2400, 2300, 2500, 2600, 2450, 2550], [2100, 2050, 2080, 2120, 2090, 2150]] },
-      { gid: "sprout-lab", mode: "meadow", pts: [38, 48, 56, 68, 76, 88], secs: [1, 2, 2, 3, 4, 5], rts: [[1800, 1900, 2000, 1950, 2100, 2050], [1600, 1650, 1620, 1700, 1680, 1660]] }
+      { gid: "sprout-lab", mode: "meadow", pts: [38, 48, 56, 68, 76, 88], secs: [1, 2, 2, 3, 4, 5], rts: [[1800, 1900, 2000, 1950, 2100, 2050], [1600, 1650, 1620, 1700, 1680, 1660]] },
+      { gid: "suncast", mode: "daily", pts: [58, 66, 74, 81, 88, 95], secs: [5, 4, 3, 2, 2, 1], rts: [[2100, 2050, 2200, 2450, 2600, 2750], [1580, 1620, 1600, 1650, 1610, 1640]] }
     ];
     const samples = [];
     for (let i = 0; i < 6; i++) {

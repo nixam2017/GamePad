@@ -61,6 +61,34 @@
       "author": "GamePad Studio"
     },
     {
+      "id": "suncast",
+      "title": "SUNCAST",
+      "tagline": "Sculpt one maple-block tower that casts a Duck shadow left AND a Rocket shadow right!",
+      "description": "Build impossible dual-shadow wooden illusions inside a sunlit plaster gallery! Toggle blocks on a crisp zero-occlusion 2D Layer Slice editor while watching your live 3D isometric maple sculpture and both pattern-coded shadow walls respond at 60 FPS. Includes 8 handcrafted pairs (14 iconic 5×5 silhouettes), exact minimal-block Gold Sun Crowns, Daily UTC #sc= mystery pairs, and a Free Sculpt Studio with shareable links—zero ads, zero reading required.",
+      "category": "Spatial",
+      "tags": [
+        "spatial",
+        "puzzle",
+        "3d-shadow",
+        "daily",
+        "zero-text",
+        "touch-ready"
+      ],
+      "entry": "./games/suncast/index.html",
+      "thumbnail": "./games/suncast/cover.svg",
+      "controls": [
+        "Click / Tap squares on the 2D Layer Slice editor — Place or remove maple blocks",
+        "Tap a shadow pixel on either wall — Jump straight to that layer & spotlight its ray",
+        "1–5 keys or Layer buttons — Switch height slice · Q/E or Peek Spin — Rotate view",
+        "Z — Undo · H — Ray Hint · R — Reset · M — Mute sound"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
       "id": "critter-clues",
       "title": "Critter Clues!",
       "tagline": "Zero-text daily animal deduction grid\u2014every single flip is logically guaranteed!",

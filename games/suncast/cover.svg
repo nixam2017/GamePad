@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="SUNCAST dual-shadow 3D maple sculpture cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf7ec"/>
+      <stop offset="55%" stop-color="#f5e6cc"/>
+      <stop offset="100%" stop-color="#ead2ac"/>
+    </linearGradient>
+    <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8ea"/>
+      <stop offset="100%" stop-color="#f1dfc0"/>
+    </linearGradient>
+    <linearGradient id="wallR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef5fc"/>
+      <stop offset="100%" stop-color="#d5e4f5"/>
+    </linearGradient>
+    <linearGradient id="rayL" x1="1" y1="0.5" x2="0" y2="0.5">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="rayR" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <!-- Architectural sunlit corner walls -->
+  <polygon points="88,48 320,16 320,256 88,288" fill="url(#wallL)" stroke="#c7ae87" stroke-width="3"/>
+  <polygon points="320,16 552,48 552,288 320,256" fill="url(#wallR)" stroke="#a3b9d4" stroke-width="3"/>
+  <!-- Pedestal floor diamond -->
+  <polygon points="88,288 320,256 552,288 320,348" fill="#e6cfa8" stroke="#bda278" stroke-width="2.5"/>
+
+  <!-- Subtle projection light beams -->
+  <polygon points="320,192 128,88 128,248" fill="url(#rayL)"/>
+  <polygon points="320,192 512,88 512,248" fill="url(#rayR)"/>
+
+  <!-- LEFT WALL: Honey-Gold Duck Shadow -->
+  <g transform="translate(154,96) skewY(-8)" fill="#d97706">
+    <rect x="34" y="0" width="28" height="28" rx="4"/>
+    <rect x="62" y="0" width="28" height="28" rx="4"/>
+    <rect x="6" y="28" width="28" height="28" rx="4"/>
+    <rect x="34" y="28" width="28" height="28" rx="4"/>
+    <rect x="62" y="28" width="28" height="28" rx="4"/>
+    <rect x="34" y="56" width="28" height="28" rx="4"/>
+    <rect x="34" y="84" width="28" height="28" rx="4"/>
+    <rect x="62" y="84" width="28" height="28" rx="4"/>
+    <rect x="90" y="84" width="28" height="28" rx="4"/>
+    <rect x="34" y="112" width="28" height="28" rx="4"/>
+    <rect x="62" y="112" width="28" height="28" rx="4"/>
+    <rect x="90" y="112" width="28" height="28" rx="4"/>
+    <rect x="118" y="112" width="28" height="28" rx="4"/>
+    <!-- Cute eye -->
+    <circle cx="52" cy="14" r="5" fill="#fff8ea"/>
+  </g>
+
+  <!-- RIGHT WALL: Cobalt-Sky Rocket Shadow -->
+  <g transform="translate(362,76) skewY(8)" fill="#2563eb">
+    <rect x="56" y="0" width="28" height="28" rx="4"/>
+    <rect x="28" y="28" width="28" height="28" rx="4"/>
+    <rect x="56" y="28" width="28" height="28" rx="4"/>
+    <rect x="84" y="28" width="28" height="28" rx="4"/>
+    <rect x="28" y="56" width="28" height="28" rx="4"/>
+    <rect x="56" y="56" width="28" height="28" rx="4"/>
+    <rect x="84" y="56" width="28" height="28" rx="4"/>
+    <rect x="0" y="84" width="28" height="28" rx="4"/>
+    <rect x="28" y="84" width="28" height="28" rx="4"/>
+    <rect x="56" y="84" width="28" height="28" rx="4"/>
+    <rect x="84" y="84" width="28" height="28" rx="4"/>
+    <rect x="112" y="84" width="28" height="28" rx="4"/>
+    <rect x="28" y="112" width="28" height="28" rx="4"/>
+    <rect x="84" y="112" width="28" height="28" rx="4"/>
+    <!-- Porthole & flame -->
+    <circle cx="70" cy="70" r="8" fill="#eef5fc"/>
+    <polygon points="58,140 70,164 82,140" fill="#f59e0b"/>
+  </g>
+
+  <!-- Center Isometric Maple-Block Sculpture -->
+  <g transform="translate(320,256)">
+    <!-- Lower block cluster -->
+    <g transform="translate(-26,-24)">
+      <polygon points="0,-16 26,-4 0,8 -26,-4" fill="#f0c888" stroke="#855828" stroke-width="2"/>
+      <polygon points="-26,-4 0,8 0,34 -26,22" fill="#d9a15d" stroke="#855828" stroke-width="2"/>
+      <polygon points="0,8 26,-4 26,22 0,34" fill="#bd803c" stroke="#855828" stroke-width="2"/>
+    </g>
+    <g transform="translate(26,-24)">
+      <polygon points="0,-16 26,-4 0,8 -26,-4" fill="#f0c888" stroke="#855828" stroke-width="2"/>
+      <polygon points="-26,-4 0,8 0,34 -26,22" fill="#d9a15d" stroke="#855828" stroke-width="2"/>
+      <polygon points="0,8 26,-4 26,22 0,34" fill="#bd803c" stroke="#855828" stroke-width="2"/>
+    </g>
+    <g transform="translate(0,-12)">
+      <polygon points="0,-16 26,-4 0,8 -26,-4" fill="#f7d79f" stroke="#855828" stroke-width="2"/>
+      <polygon points="-26,-4 0,8 0,34 -26,22" fill="#e2ae6b" stroke="#855828" stroke-width="2"/>
+      <polygon points="0,8 26,-4 26,22 0,34" fill="#c48742" stroke="#855828" stroke-width="2"/>
+    </g>
+    <!-- Mid tower -->
+    <g transform="translate(0,-42)">
+      <polygon points="0,-16 26,-4 0,8 -26,-4" fill="#f7d79f" stroke="#855828" stroke-width="2"/>
+      <polygon points="-26,-4 0,8 0,34 -26,22" fill="#e2ae6b" stroke="#855828" stroke-width="2"/>
+      <polygon points="0,8 26,-4 26,22 0,34" fill="#c48742" stroke="#855828" stroke-width="2"/>
+    </g>
+    <!-- Top gleaming gold crown voxel -->
+    <g transform="translate(0,-72)">
+      <polygon points="0,-16 26,-4 0,8 -26,-4" fill="#ffe58a" stroke="#92400e" stroke-width="2.2"/>
+      <polygon points="-26,-4 0,8 0,34 -26,22" fill="#f5b841" stroke="#92400e" stroke-width="2.2"/>
+      <polygon points="0,8 26,-4 26,22 0,34" fill="#d98c1e" stroke="#92400e" stroke-width="2.2"/>
+    </g>
+  </g>
+
+  <!-- Title badge -->
+  <text x="320" y="382" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="44" letter-spacing="3" fill="#2c2419" stroke="#fff8ec" stroke-width="8" paint-order="stroke">SUNCAST</text>
+</svg>

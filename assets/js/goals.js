@@ -63,6 +63,11 @@
       { id: "box_hide", icon: "📦", label: "Hide in the Cardboard Box" },
       { id: "grab_coin", icon: "🍪", label: "Collect a Cookie Coin" },
       { id: "ghost_room", icon: "🙈", label: "Clear a room with 0 alerts" }
+    ],
+    "suncast": [
+      { id: "first_cast", icon: "🧱", label: "Solve a dual-shadow sculpture" },
+      { id: "sun_crown", icon: "☀️", label: "Earn a Minimal-Block Sun Crown" },
+      { id: "daily_pair", icon: "📅", label: "Solve a Daily Shadow Pair" }
     ]
   };
 

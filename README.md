@@ -9,7 +9,8 @@
 - **Modern Dark Arcade Hub**: Featured game spotlight, category filters, **Players filter** (`All`, `1 Player`, `1–2 / 2P`), instant search (`/` shortcut), sorting, favorites, and recently played history stored in `localStorage`.
 - **Embedded Player View**: Aspect-ratio-aware viewport, fullscreen mode, restart button, collapsible controls drawer, standalone tab launcher, and automatic iframe focus for keyboard controls.
 - **Controller Support**: Detects connected USB/Bluetooth gamepads via the browser Gamepad API for grid navigation.
-- **15 Playable Static HTML5 Games Across 10 Categories** (12 Studio Originals with **36 persistent Objectives** + 3 collapsed Classic Starters):
+- **16 Playable Static HTML5 Games Across 11 Categories** (13 Studio Originals with **39 persistent Objectives** + 3 collapsed Classic Starters):
+  - **SUNCAST** (`games/suncast/`, *Spatial* · `1P`) — Dual-shadow 3D maple-block sculpting studio with a zero-occlusion 2D Layer Slice editor, live Left/Right pattern-coded shadow walls, 14 iconic `5×5` silhouettes (`182` exact realizable pairs), minimal-block Gold Sun Crowns, Daily `#sc=` mystery pairs, and Free Sculpt Studio.
   - **SnapJar** (`games/snap-jar/`, *Puzzle* · `1P` · *Featured*) — Sunlit drop-and-merge tinker jar with pinned acrylic shelves, Star-Bolts, Daily Seeded Jar, emoji score cards, `#s=` friend challenges, and 16 Blueprint Jars.
   - **Oops Express!** (`games/oops-express/`, *Physics* · `1–2P`) — Cardboard Canyon delivery physics with Giggle Tells, Brass Peg Bungee-Hops, `<0.25s` ghost retries, 2P Buddy Co-Pilot Freeze-Bell, and `#ox=` time challenges.
   - **Critter Clues!** (`games/critter-clues/`, *Deduction* · `1P`) — Zero-text daily animal deduction grid with custom enamel-pin SVGs, mini-grid strip icons, strict Proof-Guard, blue pair-hints, and spoiler-free `#cc=` emoji cards.
@@ -24,7 +25,7 @@
   - **Song Tide** (`games/song-tide/`, *Music* · `1P`) — One-gesture singing whale melody game across 6 tunes with Sunny/Spooky (`Major`/`Minor`) mood flipping and Ribbon Studio (`#song=` portal links).
   - *Classic Starters (collapsed shelf):* **Neon Pulse Snake** (`games/neon-snake/`), **Prism Breaker** (`games/brick-breaker/`), **Astro 2048** (`games/astro-2048/`).
 - **Silent Cognitive-Proxy Telemetry & Admin Console (`admin.html`)**:
-  - Informed by peer-reviewed cognitive development research ([`research/cognitive-development-review.md`](research/cognitive-development-review.md) & [`research/cognitive-portfolio-plan.md`](research/cognitive-portfolio-plan.md)), GamePad's **Top 5** (`critter-clues`, `bento-belt`, `boing-putt`, `pebble-isle`, `sprout-lab`) silently log on-device behavioral proxies via `assets/js/telemetry.js` (`gamepad_telemetry_v1` — zero backend, zero PII, zero kid-facing clinical scores).
+  - Informed by peer-reviewed cognitive development research ([`research/cognitive-development-review.md`](research/cognitive-development-review.md) & [`research/cognitive-portfolio-plan.md`](research/cognitive-portfolio-plan.md)), GamePad's **Top 5 + SUNCAST** (`critter-clues`, `bento-belt`, `boing-putt`, `pebble-isle`, `sprout-lab`, `suncast`) silently log on-device behavioral proxies via `assets/js/telemetry.js` (`gamepad_telemetry_v1` — zero backend, zero PII, zero kid-facing clinical scores).
   - Discreetly accessible via the portal footer **`Admin`** link behind a client-side kid-guard passcode, showing baseline-vs-recent SVG trend sparklines, RT consistency, prolonged-play alerts, fatigue drift, CSV/JSON export, and explicit opt-in sample previews. *(Behavioral gameplay proxies only — not medical/clinical assessments.)*
 
 ---
@@ -52,6 +53,7 @@ GamePad/
 ├── research/                     # Research reviews, viability audits & design specs
 └── games/
     ├── _template/                # Copy-ready starter template for new games
+    ├── suncast/                  # Spatial: dual-shadow 3D sculpting + 2D slice editor
     ├── snap-jar/                 # Puzzle: drop, merge & unbolt cascades
     ├── song-tide/                # Music: melody, Pop/Glide, Sunny/Spooky & Studio
     ├── beatbox-barn/             # Music: beatbox choir, 2P Duet & Jam Studio
