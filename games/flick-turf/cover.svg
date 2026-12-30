@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Flick Turf wooden carrom disc territory capture board">
+  <defs>
+    <linearGradient id="birchBg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2dcba"/>
+      <stop offset="100%" stop-color="#d5ab74"/>
+    </linearGradient>
+    <pattern id="coralHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f25c54" fill-opacity="0.28"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#f25c54" stroke-width="2.5"/>
+    </pattern>
+    <pattern id="cobaltDots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#1f7a8c" fill-opacity="0.26"/>
+      <circle cx="6" cy="6" r="2.6" fill="#1f7a8c"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="400" fill="url(#birchBg)"/>
+  <!-- Linen Square Board -->
+  <g transform="translate(274 28)">
+    <rect x="-10" y="-10" width="356" height="364" rx="26" fill="#b47e42" stroke="#5e3a1c" stroke-width="5"/>
+    <rect width="336" height="344" rx="18" fill="#f3efe6" stroke="#8a5d2e" stroke-width="4"/>
+    <!-- Turf regions with colorblind patterns -->
+    <path d="M0 0 H190 Q150 110 118 190 Q60 225 0 230 Z" fill="url(#coralHatch)"/>
+    <path d="M336 344 H145 Q190 235 232 150 Q285 110 336 104 Z" fill="url(#cobaltDots)"/>
+    <!-- Chalk trail loop -->
+    <path d="M108 118 Q182 40 248 118 Q210 198 118 176" fill="none" stroke="#f25c54" stroke-width="8" stroke-dasharray="12 8" stroke-linecap="round"/>
+    <!-- Gold Star Peg -->
+    <g transform="translate(178 134)">
+      <circle r="22" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
+      <polygon points="0,-12 3.5,-3.5 13,-3.5 5.5,2.2 8,11 0,5.5 -8,11 -5.5,2.2 -13,-3.5 -3.5,-3.5" fill="#f59e0b"/>
+    </g>
+    <!-- Coral Fox Puck -->
+    <g transform="translate(114 148)">
+      <circle r="26" fill="#f25c54" stroke="#7f1d1d" stroke-width="4"/>
+      <polygon points="-14,-10 -12,-24 -2,-14" fill="#fff"/>
+      <polygon points="14,-10 12,-24 2,-14" fill="#fff"/>
+      <circle cx="-7" cy="-2" r="3" fill="#fff"/><circle cx="7" cy="-2" r="3" fill="#fff"/>
+    </g>
+    <!-- Cobalt Penguin Puck -->
+    <g transform="translate(242 232)">
+      <circle r="26" fill="#1f7a8c" stroke="#0c3a44" stroke-width="4"/>
+      <ellipse cx="0" cy="4" rx="14" ry="12" fill="#e0f2fe"/>
+      <polygon points="-5,1 5,1 0,9" fill="#f59e0b"/>
+      <circle cx="-7" cy="-6" r="3" fill="#fff"/><circle cx="7" cy="-6" r="3" fill="#fff"/>
+    </g>
+  </g>
+  <!-- Left title column -->
+  <g transform="translate(36 72)">
+    <rect width="194" height="34" rx="17" fill="#1f7a8c" stroke="#0c3a44" stroke-width="3"/>
+    <text x="97" y="22" text-anchor="middle" fill="#fffdf8" font-family="system-ui,sans-serif" font-size="13" font-weight="900">1P BOTS • 2P COUCH</text>
+    <text x="2" y="96" fill="#3a2513" font-family="system-ui,sans-serif" font-size="46" font-weight="900" letter-spacing="-1">Flick</text>
+    <text x="2" y="142" fill="#f25c54" font-family="system-ui,sans-serif" font-size="46" font-weight="900" letter-spacing="-1">Turf</text>
+    <text x="2" y="182" fill="#5e3a1c" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Bank wooden pucks &amp;</text>
+    <text x="2" y="204" fill="#5e3a1c" font-family="system-ui,sans-serif" font-size="15" font-weight="700">loop chalk to claim 60%!</text>
+    <rect x="2" y="228" width="154" height="36" rx="10" fill="#fffdf8" stroke="#8a5d2e" stroke-width="2.5"/>
+    <text x="79" y="251" text-anchor="middle" fill="#3a2513" font-family="ui-monospace,monospace" font-size="13" font-weight="900">CARROM × TURF</text>
+  </g>
+</svg>

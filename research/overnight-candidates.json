@@ -1,0 +1,170 @@
+[
+  {
+    "id": "boing-putt",
+    "title": "Boing Putt!",
+    "category": "Sports",
+    "tags": ["sports", "golf", "slingshot", "daily", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["sling", "ricochet", "resling", "sink"],
+    "worldSpace": "botanical-course",
+    "tensionType": "par-stroke-budget",
+    "inputStyle": "pull-release-sling",
+    "audioRole": "optional-juice",
+    "palette": "mint-terracotta",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "bento-belt",
+    "title": "Bento Belt!",
+    "category": "Action",
+    "tags": ["kitchen", "sorting", "co-op", "rush", "touch-ready"],
+    "players": "1–2 Players",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["pack", "sort", "flip-belt", "stamp"],
+    "worldSpace": "conveyor-counter",
+    "tensionType": "order-queue-rush",
+    "inputStyle": "drag-snap-bins",
+    "audioRole": "cue-assist",
+    "palette": "matcha-lacquer",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "bloop-blitz",
+    "title": "Bloop Blitz!",
+    "category": "Arcade",
+    "tags": ["microgames", "comedy", "party", "daily", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "4:3",
+    "primaryVerbs": ["react", "tap-gag", "adapt", "survive"],
+    "worldSpace": "micro-stage-deck",
+    "tensionType": "escalating-bpm-clock",
+    "inputStyle": "one-verb-switch",
+    "audioRole": "cue-assist",
+    "palette": "pop-canary",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "flick-turf",
+    "title": "Flick Turf",
+    "category": "Strategy",
+    "tags": ["strategy", "2p-local", "flick", "territory", "touch-ready"],
+    "players": "1–2 Players",
+    "aspectRatio": "1:1",
+    "primaryVerbs": ["flick", "bank", "enclose", "bump"],
+    "worldSpace": "carrom-linen-board",
+    "tensionType": "turn-area-control",
+    "inputStyle": "turn-disc-flick",
+    "audioRole": "optional-juice",
+    "palette": "birch-linen",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "tiara-bandit",
+    "title": "Tiara Bandit",
+    "category": "Stealth",
+    "tags": ["stealth", "comedy", "heist", "daily", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["sneak", "tiptoe", "hide", "snatch"],
+    "worldSpace": "museum-floorplan",
+    "tensionType": "vision-cone-patrol",
+    "inputStyle": "tile-sneak-walk",
+    "audioRole": "cue-assist",
+    "palette": "velvet-gallery",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "critter-clues",
+    "title": "Critter Clues!",
+    "category": "Deduction",
+    "tags": ["deduction", "logic", "daily", "zero-text", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "1:1",
+    "primaryVerbs": ["inspect", "mark", "deduce", "verify"],
+    "worldSpace": "portrait-clue-matrix",
+    "tensionType": "unique-proof-streak",
+    "inputStyle": "toggle-mark-card",
+    "audioRole": "optional-juice",
+    "palette": "sage-cork",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "pole-pop",
+    "title": "Pole-Pop!",
+    "category": "Physics",
+    "tags": ["physics", "magnets", "contraption", "puzzle", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "4:3",
+    "primaryVerbs": ["flip-pole", "invert-gravity", "snip", "launch"],
+    "worldSpace": "enamel-magnet-board",
+    "tensionType": "trajectory-optimization",
+    "inputStyle": "toggle-switch-launch",
+    "audioRole": "optional-juice",
+    "palette": "enamel-cobalt",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  },
+  {
+    "id": "pebble-isle",
+    "title": "Pebble Isle",
+    "category": "Sandbox",
+    "tags": ["cozy", "hex-builder", "diorama", "daily", "touch-ready"],
+    "players": "1 Player",
+    "aspectRatio": "16:10",
+    "primaryVerbs": ["rotate", "place-hex", "match-edge", "cluster"],
+    "worldSpace": "lagoon-hex-map",
+    "tensionType": "deck-stack-remaining",
+    "inputStyle": "rotate-place-tile",
+    "audioRole": "optional-juice",
+    "palette": "lagoon-ceramic",
+    "safety": {
+      "noChat": true,
+      "noAds": true,
+      "noGore": true,
+      "offlineStatic": true,
+      "mutedPlayable": true
+    }
+  }
+]

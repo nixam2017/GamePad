@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Flick Turf — Carrom Territory Duel</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">Flick Turf</span>
+        <div class="mode-switch" role="tablist" aria-label="Match Mode">
+          <button id="mode-bear-btn" class="pill active" type="button" role="tab" aria-selected="true">1P Bear</button>
+          <button id="mode-owl-btn" class="pill" type="button" role="tab" aria-selected="false">1P Owl</button>
+          <button id="mode-2p-btn" class="pill" type="button" role="tab" aria-selected="false">2P Couch</button>
+          <button id="mode-daily-btn" class="pill" type="button" role="tab" aria-selected="false">Daily</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="restart-btn" class="tb-btn accent" type="button" title="Rematch (R)">Rematch</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div class="score-ribbon">
+        <span id="coral-pill" class="team-pill coral">🦊 <strong id="coral-pct">12%</strong></span>
+        <span id="turn-pill" class="turn-pill">Turn 1 · Foxes</span>
+        <span id="cobalt-pill" class="team-pill cobalt"><strong id="cobalt-pct">12%</strong> 🐧</span>
+      </div>
+      <canvas id="ft-canvas" width="680" height="680" aria-label="Flick Turf wooden carrom board"></canvas>
+
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+        <div class="modal-card">
+          <div id="ov-badge" class="modal-badge">MATCH OVER</div>
+          <h2 id="ov-title">Foxes Win!</h2>
+          <div id="ov-stars" class="ov-stars">★★★</div>
+          <div id="ov-stats" class="ov-stats"></div>
+          <pre id="ov-card" class="emoji-card"></pre>
+          <div class="modal-actions">
+            <button id="ov-share-btn" class="m-btn share" type="button">Copy Map</button>
+            <button id="ov-primary-btn" class="m-btn primary" type="button">Rematch</button>
+          </div>
+          <div id="ov-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

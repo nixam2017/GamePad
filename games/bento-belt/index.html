@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bento Belt! — Lunchbox Rush</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">Bento Belt!</span>
+        <div class="mode-switch" role="tablist" aria-label="Game Mode">
+          <button id="mode-1p-btn" class="pill active" type="button" role="tab" aria-selected="true">1P Rush</button>
+          <button id="mode-2p-btn" class="pill" type="button" role="tab" aria-selected="false">2P Co-op</button>
+          <button id="mode-daily-btn" class="pill" type="button" role="tab" aria-selected="false">Daily</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="restart-btn" class="tb-btn accent" type="button" title="Restart (R)">Reset</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="bb-canvas" width="960" height="600" aria-label="Bento Belt conveyor game"></canvas>
+
+      <div id="controls-bar" class="controls-bar">
+        <div class="bin-group left-bins">
+          <button id="bin-0" class="bin-btn" data-snack="0" type="button" aria-label="Pack Onigiri"></button>
+          <button id="bin-1" class="bin-btn" data-snack="1" type="button" aria-label="Pack Octo"></button>
+        </div>
+        <div class="lever-group">
+          <button id="flip-btn" class="lever-btn flip" type="button" title="Flip Belt (F / Shift)">⇄ Flip</button>
+          <button id="stamp-btn" class="lever-btn stamp" type="button" title="Stamp Lid (Space / Enter)">★ Stamp</button>
+        </div>
+        <div class="bin-group right-bins">
+          <button id="bin-2" class="bin-btn" data-snack="2" type="button" aria-label="Pack Tamago"></button>
+          <button id="bin-3" class="bin-btn" data-snack="3" type="button" aria-label="Pack Mochi"></button>
+        </div>
+      </div>
+
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+        <div class="modal-card">
+          <div id="ov-badge" class="modal-badge">SHIFT COMPLETE</div>
+          <h2 id="ov-title">Nice Shift!</h2>
+          <div id="ov-stars" class="ov-stars">★★☆</div>
+          <div id="ov-stats" class="ov-stats"></div>
+          <pre id="ov-card" class="emoji-card"></pre>
+          <div class="modal-actions">
+            <button id="ov-share-btn" class="m-btn share" type="button">Copy Receipt</button>
+            <button id="ov-primary-btn" class="m-btn primary" type="button">Play Again</button>
+          </div>
+          <div id="ov-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

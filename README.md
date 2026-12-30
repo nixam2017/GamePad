@@ -9,14 +9,18 @@
 - **Modern Dark Arcade Hub**: Featured game spotlight, category filters, **Players filter** (`All`, `1 Player`, `1–2 / 2P`), instant search (`/` shortcut), sorting, favorites, and recently played history stored in `localStorage`.
 - **Embedded Player View**: Aspect-ratio-aware viewport, fullscreen mode, restart button, collapsible controls drawer, standalone tab launcher, and automatic iframe focus for keyboard controls.
 - **Controller Support**: Detects connected USB/Bluetooth gamepads via the browser Gamepad API for grid navigation.
-- **7 Playable Static HTML5 Games Across 5 Categories**:
-  - **SnapJar** (`games/snap-jar/`, *Puzzle* · `1P` · *Featured*) — Sunlit drop-and-merge tinker jar with pinned acrylic shelves, Star-Bolts, Wrench Meter, Swap Pocket, Undo, Endless Fizz, and 16 Blueprint Jars.
-  - **Song Tide** (`games/song-tide/`, *Music* · `1P`) — One-gesture singing whale melody game across 6 tunes (*Hot Cross Buns*, *Mary*, *Ode to Joy*, *Twinkle*, *Pop Reef Bounce*, *Tide Finale*) with Sunny/Spooky (`Major`/`Minor`) mood flipping, 3 whale cosmetics, 5 Discovery Cards, and Ribbon Studio (`#song=` share codes).
-  - **Beatbox Barn** (`games/beatbox-barn/`, *Music* · `1–2P`) — Synthesized animal beatbox choir with Copy-Cat Show, 2P Pass-the-Mic Duet, 16-step Jam Studio (`#beat=` share codes), and Gamepad face buttons.
-  - **SproutLab** (`games/sprout-lab/`, *Sandbox* · `1P`) — 60 FPS `160×100` falling-sand pixel terrarium with 24 brushes, 30 offline discovery stickers, rotating animal visitor quests, 10-step Undo, touch-offset painting, and `#lab=` share codes.
-  - **Neon Pulse Snake** (`games/neon-snake/`, *Arcade* · `1P`) — Cyber-grid snake with combo streaks, bonus orbs, wall toggle, and touch D-pad.
-  - **Prism Breaker** (`games/brick-breaker/`, *Action* · `1P`) — Multi-stage neon brick smasher with power-up capsules and multi-ball splits.
-  - **Astro 2048** (`games/astro-2048/`, *Puzzle* · `1P`) — Cosmic 4x4 tile puzzle with move undo and endless high-score mode.
+- **13 Playable Static HTML5 Games Across 9 Categories** (10 Studio Originals + 3 collapsed Classic Starters):
+  - **SnapJar** (`games/snap-jar/`, *Puzzle* · `1P` · *Featured*) — Sunlit drop-and-merge tinker jar with pinned acrylic shelves, Star-Bolts, Daily Seeded Jar, emoji score cards, `#s=` friend challenges, and 16 Blueprint Jars.
+  - **Oops Express!** (`games/oops-express/`, *Physics* · `1–2P`) — Cardboard Canyon delivery physics with Giggle Tells, Brass Peg Bungee-Hops, `<0.25s` ghost retries, 2P Buddy Co-Pilot Freeze-Bell, and `#ox=` time challenges.
+  - **Critter Clues!** (`games/critter-clues/`, *Deduction* · `1P`) — Zero-text daily animal deduction grid with custom enamel-pin SVGs, mini-grid strip icons, strict Proof-Guard, blue pair-hints, and spoiler-free `#cc=` emoji cards.
+  - **Bento Belt!** (`games/bento-belt/`, *Action* · `1–2P`) — Tactile Japanese lunchbox rush with 4 silhouette-distinct snacks, reversible bamboo belt, Golden Bell `2×` stamp zone, hungry hamster sink, 2P couch co-op, and `#bb=` receipts.
+  - **Flick Turf** (`games/flick-turf/`, *Strategy* · `1–2P`) — Carrom wooden disc flicking meets chalk-loop turf enclosure (`48×48` BFS flood-fill), colorblind-safe Fox/Penguin patterns, 2 AI bots, 2P pass-and-flick, and `#ft=` maps.
+  - **Boing Putt!** (`games/boing-putt/`, *Sports* · `1P`) — Sunlit greenhouse slingshot mini-golf with Dewdrop mid-air slow-mo re-slings, toadstool bank multipliers, ghost arc retries, 6 holes, and Daily 3-Hole `#bp=` cups.
+  - **Pebble Isle** (`games/pebble-isle/`, *Sandbox* · `1P`) — Extruded 2.5D ceramic hex archipelago (`37` auto-fit slots) with rising marimba chords, spinning windmill Perfects, `≥N` Quest Bubbles, Undo, and live `#pi=` island links.
+  - **Beatbox Barn** (`games/beatbox-barn/`, *Music* · `1–2P`) — Synthesized animal beatbox choir with Copy-Cat Show, 2P Pass-the-Mic Duet, and 16-step Jam Studio (`#beat=` portal links).
+  - **SproutLab** (`games/sprout-lab/`, *Sandbox* · `1P`) — 60 FPS `160×100` falling-sand pixel terrarium with 24 brushes, 30 offline discovery stickers, and `#lab=` portal links.
+  - **Song Tide** (`games/song-tide/`, *Music* · `1P`) — One-gesture singing whale melody game across 6 tunes with Sunny/Spooky (`Major`/`Minor`) mood flipping and Ribbon Studio (`#song=` portal links).
+  - *Classic Starters (collapsed shelf):* **Neon Pulse Snake** (`games/neon-snake/`), **Prism Breaker** (`games/brick-breaker/`), **Astro 2048** (`games/astro-2048/`).
 
 ---
 

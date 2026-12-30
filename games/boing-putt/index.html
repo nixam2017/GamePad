@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Boing Putt! — Slingshot Mini-Golf</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">Boing Putt!</span>
+        <div class="mode-switch" role="tablist" aria-label="Course Mode">
+          <button id="mode-tour-btn" class="pill active" type="button" role="tab" aria-selected="true">6 Holes</button>
+          <button id="mode-daily-btn" class="pill" type="button" role="tab" aria-selected="false">Daily Cup</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="hud-info" class="hud-pill">Hole 1 · Par 2</span>
+        <button id="holes-btn" class="tb-btn" type="button">Holes</button>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="retry-btn" class="tb-btn accent" type="button" title="Retry with ghost (R)">Retry</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="bp-canvas" width="960" height="600" aria-label="Boing Putt mini-golf course"></canvas>
+
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+        <div class="modal-card">
+          <div id="ov-badge" class="modal-badge">HOLE 1</div>
+          <h2 id="ov-title">Sunk!</h2>
+          <div id="ov-stars" class="ov-stars">★★★</div>
+          <div id="ov-stats" class="ov-stats"></div>
+          <pre id="ov-card" class="emoji-card hidden"></pre>
+          <div class="modal-actions">
+            <button id="ov-share-btn" class="m-btn share hidden" type="button">Copy Cup</button>
+            <button id="ov-primary-btn" class="m-btn primary" type="button">Next Hole</button>
+          </div>
+          <div id="ov-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="holes-drawer" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="holes-title">
+        <div class="drawer-card">
+          <div class="drawer-head">
+            <h2 id="holes-title">Greenhouse Course (6 Holes)</h2>
+            <button id="close-holes-btn" class="close-x" type="button" aria-label="Close">&times;</button>
+          </div>
+          <div id="holes-grid" class="holes-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

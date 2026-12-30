@@ -53,10 +53,15 @@
   <path d="M138 148l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#f59e0b"/>
   <path d="M506 184l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#f43f5e"/>
   <path d="M492 276l4 8 8 4-8 4-4 8-4-8-8-4 8-4z" fill="#10b981"/>
+  <!-- Cascade pop burst -->
+  <g transform="translate(494 126) rotate(9)">
+    <rect x="-56" y="-20" width="112" height="40" rx="20" fill="#f43f5e" stroke="#451a03" stroke-width="3.5"/>
+    <text x="0" y="7" text-anchor="middle" fill="#fffbeb" font-family="system-ui,sans-serif" font-size="16" font-weight="900">x5 POP!</text>
+  </g>
   <!-- Title -->
-  <text x="38" y="54" fill="#451a03" font-family="system-ui,sans-serif" font-size="30" font-weight="900" letter-spacing="-0.5">SnapJar</text>
-  <text x="40" y="76" fill="#92400e" font-family="system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.5">MERGE • UNBOLT • CASCADE</text>
-  <!-- Badge -->
-  <rect x="498" y="28" width="108" height="30" rx="15" fill="#10b981" stroke="#064e3b" stroke-width="2"/>
-  <text x="552" y="48" text-anchor="middle" fill="#ecfdf5" font-family="system-ui,sans-serif" font-size="12" font-weight="800">ZERO ADS</text>
+  <text x="34" y="42" fill="#451a03" font-family="system-ui,sans-serif" font-size="30" font-weight="900" letter-spacing="-0.5">SnapJar</text>
+  <text x="36" y="61" fill="#92400e" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800" letter-spacing="0.4">MERGE • UNBOLT • DAILY JAR</text>
+  <!-- Daily badge -->
+  <rect x="490" y="26" width="116" height="30" rx="15" fill="#10b981" stroke="#064e3b" stroke-width="2.5"/>
+  <text x="548" y="46" text-anchor="middle" fill="#ecfdf5" font-family="system-ui,sans-serif" font-size="12" font-weight="900">DAILY SEED</text>
 </svg>

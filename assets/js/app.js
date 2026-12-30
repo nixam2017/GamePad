@@ -52,6 +52,8 @@
     emptySubtitle: document.getElementById("empty-subtitle"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     gamesGrid: document.getElementById("games-grid"),
+    originalsHead: document.getElementById("originals-head"),
+    originalsCount: document.getElementById("originals-count"),
     classicShelf: document.getElementById("classic-shelf"),
     classicSummary: document.getElementById("classic-summary"),
     classicGrid: document.getElementById("classic-grid"),
@@ -290,7 +292,24 @@
     playersBadge.textContent = featured.players || "1 Player";
 
     actions.append(playBtn, catBadge, playersBadge);
-    infoCol.append(eyebrow, title, desc, actions);
+
+    const statsStrip = document.createElement("div");
+    statsStrip.className = "featured-stats";
+    const originalCount = state.games.filter((g) => g.tier !== "classic").length;
+    const coopCount = state.games.filter((g) => String(g.players || "").includes("2")).length;
+    const dailyCount = state.games.filter((g) => Array.isArray(g.tags) && g.tags.includes("daily")).length;
+    [
+      [originalCount, "Originals"],
+      [coopCount, "2P Ready"],
+      [dailyCount, "Daily Seeds"]
+    ].forEach(([val, label]) => {
+      const chip = document.createElement("span");
+      chip.className = "hero-stat";
+      chip.innerHTML = `<strong>${val}</strong><span>${label}</span>`;
+      statsStrip.appendChild(chip);
+    });
+
+    infoCol.append(eyebrow, title, desc, actions, statsStrip);
 
     const artWrap = document.createElement("div");
     artWrap.className = "featured-art";
@@ -429,6 +448,7 @@
     const card = document.createElement("article");
     card.className = "game-card";
     card.dataset.gameId = game.id;
+    card.dataset.cat = String(game.category || "arcade").toLowerCase();
     card.dataset.index = String(index);
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
@@ -456,9 +476,31 @@
     const topBadges = document.createElement("div");
     topBadges.className = "card-top-badges";
 
+    const badgeGroup = document.createElement("div");
+    badgeGroup.className = "card-badge-group";
+
     const catBadge = document.createElement("span");
-    catBadge.className = "badge badge-accent";
+    catBadge.className = "badge card-cat-badge";
     catBadge.textContent = game.category || "Arcade";
+    badgeGroup.appendChild(catBadge);
+
+    if (String(game.players || "").includes("2")) {
+      const pBadge = document.createElement("span");
+      pBadge.className = "badge badge-coop";
+      pBadge.textContent = "2P";
+      badgeGroup.appendChild(pBadge);
+    }
+    if (Array.isArray(game.tags) && game.tags.includes("daily")) {
+      const dBadge = document.createElement("span");
+      dBadge.className = "badge badge-daily";
+      dBadge.textContent = "DAILY";
+      badgeGroup.appendChild(dBadge);
+    } else if (game.addedAt && String(game.addedAt) >= "2026-12-30") {
+      const nBadge = document.createElement("span");
+      nBadge.className = "badge badge-new";
+      nBadge.textContent = "NEW";
+      badgeGroup.appendChild(nBadge);
+    }
 
     const isFav = state.favorites.has(game.id);
     const favBtn = document.createElement("button");
@@ -476,7 +518,8 @@
       toggleFavorite(game.id);
     });
 
-    topBadges.append(catBadge, favBtn);
+    topBadges.append(favBtn);
+    topBadges.style.justifyContent = "flex-end";
     media.append(img, overlay, topBadges);
 
     const body = document.createElement("div");
@@ -513,7 +556,7 @@
       tagRow.appendChild(chip);
     });
 
-    body.append(titleRow, tagline, tagRow);
+    body.append(badgeGroup, titleRow, tagline, tagRow);
     card.append(media, body);
 
     card.addEventListener("click", () => openGame(game.id));
@@ -547,7 +590,8 @@
     dom.resultsCount.textContent = `${total} ${total === 1 ? "game" : "games"}`;
 
     if (total === 0) {
-      if (dom.classicShelf) dom.classicShelf.classList.add("hidden");
+      if (dom.originalsHead) dom.originalsHead.classList.add("hidden");
+    if (dom.classicShelf) dom.classicShelf.classList.add("hidden");
       if (state.collection === "favorites" && state.favorites.size === 0 && !state.search.trim()) {
         dom.emptyTitle.textContent = "No favorites saved yet";
         dom.emptySubtitle.textContent = "Click the heart icon on any game card to pin it here.";
@@ -576,6 +620,10 @@
       const origFrag = document.createDocumentFragment();
       originals.forEach((game, idx) => origFrag.appendChild(createGameCard(game, idx)));
       dom.gamesGrid.appendChild(origFrag);
+      if (dom.originalsHead) {
+        dom.originalsHead.classList.remove("hidden");
+        if (dom.originalsCount) dom.originalsCount.textContent = String(originals.length);
+      }
 
       if (classics.length > 0) {
         const clsFrag = document.createDocumentFragment();
@@ -591,6 +639,7 @@
       return;
     }
 
+    if (dom.originalsHead) dom.originalsHead.classList.add("hidden");
     if (dom.classicShelf) dom.classicShelf.classList.add("hidden");
     const frag = document.createDocumentFragment();
     state.filteredGames.forEach((game, idx) => {

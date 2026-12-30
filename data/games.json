@@ -8,18 +8,23 @@
       "id": "snap-jar",
       "title": "SnapJar",
       "tagline": "Drop bouncy critter-orbs, pop Star-Bolts, and chase the Daily Jar with friend links.",
-      "description": "Aim and drop expressive squishy orbs onto pinned acrylic shelves inside a sunlit tinker jar. Merge matching buddies to spin Star-Bolts loose, unleash avalanche chain reactions, play the Daily Seeded Jar with emoji score cards and #s= friend challenges, or tackle 16 Blueprint Jars—zero ads.",
+      "description": "Aim and drop expressive squishy orbs onto pinned acrylic shelves inside a sunlit tinker jar. Merge matching buddies to spin Star-Bolts loose, unleash avalanche chain reactions, play the Daily Seeded Jar with emoji score cards and #s= friend challenges, or tackle 16 Blueprint Jars\u2014zero ads.",
       "category": "Puzzle",
-      "tags": ["puzzle", "physics", "daily", "touch-ready"],
+      "tags": [
+        "puzzle",
+        "physics",
+        "daily",
+        "touch-ready"
+      ],
       "entry": "./games/snap-jar/index.html",
       "thumbnail": "./games/snap-jar/cover.svg",
       "controls": [
-        "Mouse / Touch drag or A/D / Left/Right — Aim dropper (with match preview)",
-        "Click / Release or Space / Down — Drop orb",
-        "C — Swap orb with holding pocket",
-        "Z — Undo last drop · B — Gentle jar bump",
+        "Mouse / Touch drag or A/D / Left/Right \u2014 Aim dropper (with match preview)",
+        "Click / Release or Space / Down \u2014 Drop orb",
+        "C \u2014 Swap orb with holding pocket",
+        "Z \u2014 Undo last drop \u00b7 B \u2014 Gentle jar bump",
         "Tap a Star-Bolt when Wrench Meter is full to unscrew it",
-        "R — Instant restart · P — Pause · M — Mute sound"
+        "R \u2014 Instant restart \u00b7 P \u2014 Pause \u00b7 M \u2014 Mute sound"
       ],
       "aspectRatio": "4:3",
       "players": "1 Player",
@@ -30,40 +35,182 @@
     {
       "id": "oops-express",
       "title": "Oops Express!",
-      "tagline": "Drive a bouncy cardboard rig over giggling prank bridges—solo or 2P Buddy Co-Pilot!",
+      "tagline": "Drive a bouncy cardboard rig over giggling prank bridges\u2014solo or 2P Buddy Co-Pilot!",
       "description": "Deliver your wobbling birthday cake across 6 handcrafted Cardboard Canyon tracks! Spot cheeky Giggle Tells before planks drop, bumpers spring, or mailboxes sprout sneakers and run away. Swing over gaps on Brass Hook Pegs, race your translucent ghost on instant retries, share #ox= time challenges, or team up in 2-player Buddy Co-Pilot mode!",
       "category": "Physics",
-      "tags": ["physics", "co-op", "comedy", "touch-ready"],
+      "tags": [
+        "physics",
+        "co-op",
+        "comedy",
+        "touch-ready"
+      ],
       "entry": "./games/oops-express/index.html",
       "thumbnail": "./games/oops-express/cover.svg",
       "controls": [
-        "1P: A/D or Left/Right — Drive & balance Cardboard Kart",
-        "1P: Space / W / Up — Spring-Hop or Bungee-Swing on Brass Pegs",
-        "2P Buddy P1 (Driver): A/D drive · W hop",
-        "2P Buddy P2 (Hook Buddy): Left/Right aim · Up hook · Down Prank-Freeze Bell",
-        "R — Instant restart with ghost · P — Pause · M — Mute sound",
+        "1P: A/D or Left/Right \u2014 Drive & balance Cardboard Kart",
+        "1P: Space / W / Up \u2014 Spring-Hop or Bungee-Swing on Brass Pegs",
+        "2P Buddy P1 (Driver): A/D drive \u00b7 W hop",
+        "2P Buddy P2 (Hook Buddy): Left/Right aim \u00b7 Up hook \u00b7 Down Prank-Freeze Bell",
+        "R \u2014 Instant restart with ghost \u00b7 P \u2014 Pause \u00b7 M \u2014 Mute sound",
         "On-screen translucent thumb pads on touch devices (1P & 2P)"
       ],
       "aspectRatio": "16:10",
-      "players": "1–2 Players",
+      "players": "1\u20132 Players",
       "featured": false,
       "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "critter-clues",
+      "title": "Critter Clues!",
+      "tagline": "Zero-text daily animal deduction grid\u2014every single flip is logically guaranteed!",
+      "description": "Crack who dipped into the jam jar on a cozy enamel-pin corkboard! Tap any revealed icon clue to spotlight its row, column, neighbor ring, or hat badge\u2014zero English paragraphs needed. Includes a strict Proof-Guard, blue pair-hints, Daily UTC 3\u00d73 & 4\u00d74 cases, unlimited practice boards, and spoiler-free emoji shares\u2014zero ads.",
+      "category": "Deduction",
+      "tags": [
+        "deduction",
+        "logic",
+        "daily",
+        "zero-text",
+        "touch-ready"
+      ],
+      "entry": "./games/critter-clues/index.html",
+      "thumbnail": "./games/critter-clues/cover.svg",
+      "controls": [
+        "Tap a revealed card \u2014 Pin & light up referenced cells in gold",
+        "Tap a hidden card \u2014 Stamp Clean (\u2713) or Jam (\u25cf) with Proof-Guard",
+        "1 / C = Clean \u00b7 2 / J = Jam \u00b7 H = Proving clue hint \u00b7 Z = Undo",
+        "R \u2014 Reset / new case \u00b7 M \u2014 Mute sound"
+      ],
+      "aspectRatio": "1:1",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "bento-belt",
+      "title": "Bento Belt!",
+      "tagline": "Pack smiling icon lunchboxes on a reversible belt\u2014solo rush or 2P couch co-op!",
+      "description": "Slide, pack, and stamp adorable Japanese bento orders from zero-text picture bubbles! Flip the bamboo belt to land inside the shimmering 2\u00d7 Golden Bell Zone, toss wrong snacks to the hungry counter hamster, and team up on one keyboard or tablet in 2-player co-op\u2014zero ads.",
+      "category": "Action",
+      "tags": [
+        "kitchen",
+        "sorting",
+        "co-op",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/bento-belt/index.html",
+      "thumbnail": "./games/bento-belt/cover.svg",
+      "controls": [
+        "1P: Keys 1\u20134 or tap bins \u2014 Pack Onigiri, Octo, Tamago & Mochi",
+        "1P: F / Shift \u2014 Reverse belt \u00b7 Space / Enter \u2014 Stamp lid",
+        "2P Co-op: P1 Q / W + A flip \u00b7 P2 O / P + Enter stamp",
+        "Tap a wrong filled slot to toss it to the hamster \u00b7 M \u2014 Mute"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1\u20132 Players",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "flick-turf",
+      "title": "Flick Turf",
+      "tagline": "Carrom disc-flicking meets chalk-loop turf wars\u20141P vs clever bots or 2P couch!",
+      "description": "Pull, bank, and flick painted wooden Fox and Penguin pucks across a woven linen board! Every glide paints a chalk ribbon that encloses neutral and rival turf when settled. Claim Gold Star pegs for instant bursts, play 2P pass-and-flick with zero keyboard crowding, or challenge 1P bots & Daily Trick-Boards\u2014zero ads.",
+      "category": "Strategy",
+      "tags": [
+        "strategy",
+        "co-op",
+        "flick",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/flick-turf/index.html",
+      "thumbnail": "./games/flick-turf/cover.svg",
+      "controls": [
+        "Drag any active team puck (Mouse / Touch) \u2014 Aim & release to flick",
+        "Drag < 12px cancels the flick without burning a turn",
+        "R \u2014 Instant rematch \u00b7 M \u2014 Mute sound"
+      ],
+      "aspectRatio": "1:1",
+      "players": "1\u20132 Players",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "boing-putt",
+      "title": "Boing Putt!",
+      "tagline": "Slingshot a squishy frog ball off toadstools with slow-mo mid-air re-slings!",
+      "description": "Pull, stretch, and bounce across 6 sunlit greenhouse mini-golf holes plus a Daily 3-Hole Cup! Trigger mid-air bullet-time re-slings refreshed by Dewdrop Rings and polka-dot toadstools, chain bank multipliers for 3\u2605 glory, race your dotted ghost arc with instant retries, and share #bp= cups\u2014zero ads.",
+      "category": "Sports",
+      "tags": [
+        "sports",
+        "golf",
+        "slingshot",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/boing-putt/index.html",
+      "thumbnail": "./games/boing-putt/cover.svg",
+      "controls": [
+        "Drag anywhere (Mouse / Touch) \u2014 Slingshot aim with outlined preview dots",
+        "Drag while rolling \u2014 Slow-mo mid-air Re-Sling (1.4s ring)",
+        "Left / Right or A / D \u2014 Aim \u00b7 Space \u2014 Shoot / Re-Sling",
+        "R \u2014 Instant retry with ghost arc \u00b7 M \u2014 Mute sound"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "pebble-isle",
+      "title": "Pebble Isle",
+      "tagline": "Snap ceramic hex tiles into a living lagoon island with rising marimba chords!",
+      "description": "Rotate and place cozy Meadow, Pine, and Village hex tiles on a fixed radius-3 lagoon archipelago! Hit 6/6 Perfect matches to sprout spinning windmills and earn bonus tiles, clear \u2265N Quest Bubbles for +3 tiles, build freely in Endless mode with Undo, and share live #pi= island links\u2014zero ads.",
+      "category": "Sandbox",
+      "tags": [
+        "cozy",
+        "hex-builder",
+        "daily",
+        "touch-ready"
+      ],
+      "entry": "./games/pebble-isle/index.html",
+      "thumbnail": "./games/pebble-isle/cover.svg",
+      "controls": [
+        "Click / Tap empty seafoam hex \u2014 Select & preview gold match pips",
+        "Tap again / Right-Click / Q / E \u2014 Rotate tile \u00b7 Space / \u2713 Place \u2014 Snap tile",
+        "Z \u2014 Undo last tile \u00b7 R \u2014 New island \u00b7 M \u2014 Mute sound"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
       "author": "GamePad Studio"
     },
     {
       "id": "song-tide",
       "title": "Song Tide",
       "tagline": "Sing melodies with one wave gesture, pop short notes, trace smooth glides & flip Sunny/Spooky moods.",
-      "description": "Press and glide Pip the whale across 8 rainbow pitch currents in 6 playable tunes—from Hot Cross Buns and Twinkle, Twinkle to Tide Finale—or paint looping melodies in Ribbon Studio with shareable #song= codes! Flip any song between Sunny (Major) and Spooky (Minor), unlock 3 whale cosmetics, and earn 5 music Discovery Cards—zero ads, zero MP3s, fully playable muted.",
+      "description": "Press and glide Pip the whale across 8 rainbow pitch currents in 6 playable tunes\u2014from Hot Cross Buns and Twinkle, Twinkle to Tide Finale\u2014or paint looping melodies in Ribbon Studio with shareable #song= codes! Flip any song between Sunny (Major) and Spooky (Minor), unlock 3 whale cosmetics, and earn 5 music Discovery Cards\u2014zero ads, zero MP3s, fully playable muted.",
       "category": "Music",
-      "tags": ["music", "melody", "creative", "touch-ready"],
+      "tags": [
+        "music",
+        "melody",
+        "creative",
+        "touch-ready"
+      ],
       "entry": "./games/song-tide/index.html",
       "thumbnail": "./games/song-tide/cover.svg",
       "controls": [
-        "Click / Touch & drag Y on ocean — Sing & swim high or low (tap = Pop, hold = Glide)",
-        "↑ / ↓ or W / S — Step pitch lane · Hold Space — Sing current lane",
-        "Tide button (☀ / ☾) or T — Flip song live between Sunny and Spooky moods",
-        "R — Retry song · M — Toggle synth sound (full visual cues stay active)"
+        "Click / Touch & drag Y on ocean \u2014 Sing & swim high or low (tap = Pop, hold = Glide)",
+        "\u2191 / \u2193 or W / S \u2014 Step pitch lane \u00b7 Hold Space \u2014 Sing current lane",
+        "Tide button (\u2600 / \u263e) or T \u2014 Flip song live between Sunny and Spooky moods",
+        "R \u2014 Retry song \u00b7 M \u2014 Toggle synth sound (full visual cues stay active)"
       ],
       "aspectRatio": "16:10",
       "players": "1 Player",
@@ -75,20 +222,25 @@
       "id": "beatbox-barn",
       "title": "Beatbox Barn",
       "tagline": "Synthesized animal beatbox choir with Copy-Cat Show, 2P Duet, and 16-step Jam Studio.",
-      "description": "Jam on a bright retro concert stage with Bass Frog, Clap Chick, Snare Cat, and Synth Duck! Play Copy-Cat Show solo, battle in 2-player Pass-the-Mic Duet, or compose funky grooves in the 16-step Jam Studio with shareable #beat= link codes—zero MP3s and 100% playable even when muted.",
+      "description": "Jam on a bright retro concert stage with Bass Frog, Clap Chick, Snare Cat, and Synth Duck! Play Copy-Cat Show solo, battle in 2-player Pass-the-Mic Duet, or compose funky grooves in the 16-step Jam Studio with shareable #beat= link codes\u2014zero MP3s and 100% playable even when muted.",
       "category": "Music",
-      "tags": ["music", "rhythm", "audio", "co-op"],
+      "tags": [
+        "music",
+        "rhythm",
+        "audio",
+        "co-op"
+      ],
       "entry": "./games/beatbox-barn/index.html",
       "thumbnail": "./games/beatbox-barn/cover.svg",
       "controls": [
-        "A / S / D / F or 1–4 — Play Bass Frog, Clap Chick, Snare Cat, Synth Duck",
+        "A / S / D / F or 1\u20134 \u2014 Play Bass Frog, Clap Chick, Snare Cat, Synth Duck",
         "Click / Tap critters or floor pads directly on touch devices",
-        "Gamepad face buttons A / X / Y / B — Play choir beats",
-        "Space — Play / Stop in Jam Studio",
-        "M — Toggle synth sound (full visual beat cues stay active)"
+        "Gamepad face buttons A / X / Y / B \u2014 Play choir beats",
+        "Space \u2014 Play / Stop in Jam Studio",
+        "M \u2014 Toggle synth sound (full visual beat cues stay active)"
       ],
       "aspectRatio": "16:10",
-      "players": "1–2 Players",
+      "players": "1\u20132 Players",
       "featured": false,
       "addedAt": "2026-12-29",
       "author": "GamePad Studio"
@@ -97,17 +249,22 @@
       "id": "sprout-lab",
       "title": "SproutLab",
       "tagline": "Mix living pixel elements, fulfill cozy critter orders, and fill your 30-badge Sticker Book.",
-      "description": "Experiment inside a silky 60 FPS falling-sand terrarium built just for curious minds! Paint 24 tidy brushes—from Water, Lava, and Fizz to Bees, Frogs, and Popcorn Seeds—to uncover 16 secret creations and 30 offline discovery stickers. Includes 10-step Undo, touch-offset painting, 4 starter dioramas, and shareable link codes.",
+      "description": "Experiment inside a silky 60 FPS falling-sand terrarium built just for curious minds! Paint 24 tidy brushes\u2014from Water, Lava, and Fizz to Bees, Frogs, and Popcorn Seeds\u2014to uncover 16 secret creations and 30 offline discovery stickers. Includes 10-step Undo, touch-offset painting, 4 starter dioramas, and shareable link codes.",
       "category": "Sandbox",
-      "tags": ["sandbox", "science", "creative", "touch-ready"],
+      "tags": [
+        "sandbox",
+        "science",
+        "creative",
+        "touch-ready"
+      ],
       "entry": "./games/sprout-lab/index.html",
       "thumbnail": "./games/sprout-lab/cover.svg",
       "controls": [
-        "Mouse / Touch drag — Paint active element (auto-offset above finger on touch)",
-        "1–6 — Pick brush · Q/E — Switch tabs (Earth / Flow / Spark / Life / ★)",
-        "[ / ] — Brush size · Z — Undo last stroke (10 steps)",
-        "Space — Pause / Resume reactions · S — Step 1 frame",
-        "G — Open Discovery Sticker Book · R — Reset diorama · M — Mute sound"
+        "Mouse / Touch drag \u2014 Paint active element (auto-offset above finger on touch)",
+        "1\u20136 \u2014 Pick brush \u00b7 Q/E \u2014 Switch tabs (Earth / Flow / Spark / Life / \u2605)",
+        "[ / ] \u2014 Brush size \u00b7 Z \u2014 Undo last stroke (10 steps)",
+        "Space \u2014 Pause / Resume reactions \u00b7 S \u2014 Step 1 frame",
+        "G \u2014 Open Discovery Sticker Book \u00b7 R \u2014 Reset diorama \u00b7 M \u2014 Mute sound"
       ],
       "aspectRatio": "16:10",
       "players": "1 Player",
@@ -121,13 +278,18 @@
       "tagline": "Cyber-grid snake with combo multipliers, turbo speed scaling, and touch D-pad.",
       "description": "Pilot an energy serpent across a neon grid. Collect pulse nodes to grow and build combo streaks, grab rare gold cores for bonus points, and survive accelerating speeds.",
       "category": "Arcade",
-      "tags": ["arcade", "retro", "reflex", "touch-ready"],
+      "tags": [
+        "arcade",
+        "retro",
+        "reflex",
+        "touch-ready"
+      ],
       "entry": "./games/neon-snake/index.html",
       "thumbnail": "./games/neon-snake/cover.svg",
       "controls": [
-        "Arrow Keys or WASD — Steer snake",
-        "Space or P — Pause / Resume",
-        "M — Toggle synth sound effects",
+        "Arrow Keys or WASD \u2014 Steer snake",
+        "Space or P \u2014 Pause / Resume",
+        "M \u2014 Toggle synth sound effects",
         "Swipe or tap on-screen D-pad on touch devices"
       ],
       "aspectRatio": "16:10",
@@ -143,14 +305,19 @@
       "tagline": "Multi-stage neon brick smasher with power-up capsules and multi-ball mayhem.",
       "description": "Deflect energy spheres through multi-tier prism fortresses across escalating stages. Catch falling power-up capsules for wide paddles, multi-ball splits, and safety barriers.",
       "category": "Action",
-      "tags": ["action", "arcade", "physics", "mouse"],
+      "tags": [
+        "action",
+        "arcade",
+        "physics",
+        "mouse"
+      ],
       "entry": "./games/brick-breaker/index.html",
       "thumbnail": "./games/brick-breaker/cover.svg",
       "controls": [
-        "Mouse / Touch drag — Move paddle smoothly",
-        "Left / Right Arrows or A / D — Keyboard paddle control",
-        "Space — Launch ball / Pause",
-        "M — Toggle synth sound effects"
+        "Mouse / Touch drag \u2014 Move paddle smoothly",
+        "Left / Right Arrows or A / D \u2014 Keyboard paddle control",
+        "Space \u2014 Launch ball / Pause",
+        "M \u2014 Toggle synth sound effects"
       ],
       "aspectRatio": "16:10",
       "players": "1 Player",
@@ -165,13 +332,18 @@
       "tagline": "Cosmic tile-merging strategy puzzle with move undo and endless high-score mode.",
       "description": "Slide quantum tiles across a 4x4 orbital grid to fuse matching powers of two. Reach the 2048 singularity tile and push further into endless mode while tracking your personal best.",
       "category": "Puzzle",
-      "tags": ["puzzle", "strategy", "logic", "touch-ready"],
+      "tags": [
+        "puzzle",
+        "strategy",
+        "logic",
+        "touch-ready"
+      ],
       "entry": "./games/astro-2048/index.html",
       "thumbnail": "./games/astro-2048/cover.svg",
       "controls": [
-        "Arrow Keys or WASD — Slide all tiles",
-        "Z or Undo button — Revert last move",
-        "R — Start a new board",
+        "Arrow Keys or WASD \u2014 Slide all tiles",
+        "Z or Undo button \u2014 Revert last move",
+        "R \u2014 Start a new board",
         "Swipe in any direction on touch screens"
       ],
       "aspectRatio": "4:3",

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Pebble Isle cozy extruded ceramic hex island builder">
+  <defs>
+    <linearGradient id="lagoon" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38a3c4"/>
+      <stop offset="60%" stop-color="#5bc0be"/>
+      <stop offset="100%" stop-color="#8ecae6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#lagoon)"/>
+  <!-- Subtle water ripples -->
+  <ellipse cx="420" cy="240" rx="200" ry="125" fill="none" stroke="#e0f2fe" stroke-opacity="0.35" stroke-width="5"/>
+  <ellipse cx="420" cy="240" rx="168" ry="102" fill="none" stroke="#e0f2fe" stroke-opacity="0.28" stroke-width="3"/>
+  <!-- Extruded Hex Cluster -->
+  <g transform="translate(425 228)">
+    <!-- Back shadow hexes -->
+    <polygon points="-86,-42 -48,-64 -10,-42 -10,-2 -48,20 -86,-2" fill="#8b6f4e" transform="translate(0 12)"/>
+    <polygon points="-86,-42 -48,-64 -10,-42 -10,-2 -48,20 -86,-2" fill="#7cc47f" stroke="#2d5a34" stroke-width="3.5"/>
+    <circle cx="-54" cy="-26" r="4" fill="#fff"/><circle cx="-38" cy="-16" r="4" fill="#fff"/><circle cx="-46" cy="-34" r="3" fill="#fef08a"/>
+
+    <polygon points="10,-42 48,-64 86,-42 86,-2 48,20 10,-2" fill="#8b6f4e" transform="translate(0 12)"/>
+    <polygon points="10,-42 48,-64 86,-42 86,-2 48,20 10,-2" fill="#2d6a4f" stroke="#183a2b" stroke-width="3.5"/>
+    <polygon points="48,-46 34,-18 62,-18" fill="#52b788"/><polygon points="36,-28 24,-4 48,-4" fill="#74c69d"/>
+
+    <!-- Center Hero Windmill Hex -->
+    <polygon points="-38,2 0,-20 38,2 38,44 0,66 -38,44" fill="#8b6f4e" transform="translate(0 14)"/>
+    <polygon points="-38,2 0,-20 38,2 38,44 0,66 -38,44" fill="#f6ebd4" stroke="#6e4522" stroke-width="4"/>
+    <polygon points="0,-24 -18,16 18,16" fill="#e07a5f" stroke="#78350f" stroke-width="3"/>
+    <rect x="-12" y="16" width="24" height="24" fill="#fffdf8" stroke="#6e4522" stroke-width="2.5"/>
+    <line x1="-22" y1="-12" x2="22" y2="28" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+    <line x1="-22" y1="28" x2="22" y2="-12" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Front Right Cottage Hex -->
+    <polygon points="38,38 76,16 114,38 114,78 76,100 38,78" fill="#8b6f4e" transform="translate(0 12)"/>
+    <polygon points="38,38 76,16 114,38 114,78 76,100 38,78" fill="#f2d3ab" stroke="#6e4522" stroke-width="3.5"/>
+    <rect x="60" y="54" width="30" height="22" rx="2" fill="#fffdf8" stroke="#6e4522" stroke-width="2.5"/>
+    <polygon points="55,54 75,38 95,54" fill="#e07a5f" stroke="#78350f" stroke-width="2.5"/>
+
+    <!-- Front Left Meadow Hex -->
+    <polygon points="-114,38 -76,16 -38,38 -38,78 -76,100 -114,78" fill="#8b6f4e" transform="translate(0 12)"/>
+    <polygon points="-114,38 -76,16 -38,38 -38,78 -76,100 -114,78" fill="#8fd694" stroke="#2d5a34" stroke-width="3.5"/>
+    <circle cx="-78" cy="58" r="5" fill="#fff"/><circle cx="-62" cy="66" r="4" fill="#fff"/><circle cx="-86" cy="48" r="3" fill="#fef08a"/>
+  </g>
+
+  <!-- Seagulls -->
+  <path d="M310 100 Q320 88 330 100 Q340 88 350 100" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M510 78 Q518 68 526 78 Q534 68 542 78" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Left Title Stack -->
+  <g transform="translate(34 62)">
+    <rect width="174" height="32" rx="16" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
+    <text x="87" y="21" text-anchor="middle" fill="#451a03" font-family="system-ui,sans-serif" font-size="12" font-weight="900">COZY HEX • DAILY</text>
+    <text x="2" y="96" fill="#fffdf8" font-family="system-ui,sans-serif" font-size="44" font-weight="900" letter-spacing="-1">Pebble</text>
+    <text x="2" y="142" fill="#fef08a" font-family="system-ui,sans-serif" font-size="44" font-weight="900" letter-spacing="-1">Isle</text>
+    <text x="2" y="182" fill="#e0f2fe" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Match meadows, pines &amp;</text>
+    <text x="2" y="204" fill="#e0f2fe" font-family="system-ui,sans-serif" font-size="15" font-weight="700">cottages to bloom windmills!</text>
+    <rect x="2" y="228" width="144" height="34" rx="10" fill="#e07a5f" stroke="#78350f" stroke-width="2.5"/>
+    <text x="74" y="250" text-anchor="middle" fill="#fffdf8" font-family="ui-monospace,monospace" font-size="12.5" font-weight="900">#pi= ISLANDS</text>
+  </g>
+</svg>
