@@ -9,7 +9,8 @@
 - **Modern Dark Arcade Hub**: Featured game spotlight, category filters, **Players filter** (`All`, `1 Player`, `1–2 / 2P`), instant search (`/` shortcut), sorting, favorites, and recently played history stored in `localStorage`.
 - **Embedded Player View**: Aspect-ratio-aware viewport, fullscreen mode, restart button, collapsible controls drawer, standalone tab launcher, and automatic iframe focus for keyboard controls.
 - **Controller Support**: Detects connected USB/Bluetooth gamepads via the browser Gamepad API for grid navigation.
-- **15 Playable Static HTML5 Games Across 10 Categories** (12 Studio Originals with **36 persistent Objectives** + 3 collapsed Classic Starters):
+- **16 Playable Static HTML5 Games Across 11 Categories** (13 Studio Originals with **39 persistent Objectives** + 3 collapsed Classic Starters):
+  - **Owlbeam!** (`games/owlbeam/`, *Flight* · `1P`) — *Future-View Flagship:* twilight paper-cutout skyflight with Fenn the aviator owl, dual-coded charm lanterns, decoupled Rule-Depth × Pace adaptive engine, frame-1 Calm / Low-Sensory Mode, Daily `#ob=` postcards, 3 scarf unlocks, and a 4-minute Starlight Nest chapter stop.
   - **SnapJar** (`games/snap-jar/`, *Puzzle* · `1P` · *Featured*) — Sunlit drop-and-merge tinker jar with pinned acrylic shelves, Star-Bolts, Daily Seeded Jar, emoji score cards, `#s=` friend challenges, and 16 Blueprint Jars.
   - **Oops Express!** (`games/oops-express/`, *Physics* · `1–2P`) — Cardboard Canyon delivery physics with Giggle Tells, Brass Peg Bungee-Hops, `<0.25s` ghost retries, 2P Buddy Co-Pilot Freeze-Bell, and `#ox=` time challenges.
   - **Critter Clues!** (`games/critter-clues/`, *Deduction* · `1P`) — Zero-text daily animal deduction grid with custom enamel-pin SVGs, mini-grid strip icons, strict Proof-Guard, blue pair-hints, and spoiler-free `#cc=` emoji cards.
@@ -23,6 +24,9 @@
   - **SproutLab** (`games/sprout-lab/`, *Sandbox* · `1P`) — 60 FPS `160×100` falling-sand pixel terrarium with 24 brushes, 30 offline discovery stickers, and `#lab=` portal links.
   - **Song Tide** (`games/song-tide/`, *Music* · `1P`) — One-gesture singing whale melody game across 6 tunes with Sunny/Spooky (`Major`/`Minor`) mood flipping and Ribbon Studio (`#song=` portal links).
   - *Classic Starters (collapsed shelf):* **Neon Pulse Snake** (`games/neon-snake/`), **Prism Breaker** (`games/brick-breaker/`), **Astro 2048** (`games/astro-2048/`).
+- **Silent Cognitive-Proxy Telemetry & Admin Console (`admin.html`)**:
+  - Informed by peer-reviewed cognitive development research ([`research/cognitive-development-review.md`](research/cognitive-development-review.md) & [`research/cognitive-portfolio-plan.md`](research/cognitive-portfolio-plan.md)), GamePad's **Top 5 + Owlbeam!** (`critter-clues`, `bento-belt`, `boing-putt`, `pebble-isle`, `sprout-lab`, `owlbeam`) silently log on-device behavioral proxies via `assets/js/telemetry.js` (`gamepad_telemetry_v1` — zero backend, zero PII, zero kid-facing clinical scores).
+  - Discreetly accessible via the portal footer **`Admin`** link behind a client-side kid-guard passcode, showing baseline-vs-recent SVG trend sparklines, RT consistency, prolonged-play alerts, fatigue drift, CSV/JSON export, and explicit opt-in sample previews. *(Behavioral gameplay proxies only — not medical/clinical assessments.)*
 
 ---
 
@@ -34,14 +38,22 @@ GamePad/
 ├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
 ├── 404.html                      # Subpath-aware 404 page
 ├── index.html                    # Portal shell
+├── admin.html                    # PIN-guarded local Administrator telemetry console
 ├── assets/
 │   ├── css/styles.css            # Dark arcade portal styles
+│   ├── css/admin.css             # Administrator console styles
 │   ├── icons/favicon.svg         # Portal icon
-│   └── js/app.js                 # Catalog loader, filtering, player, persistence
+│   └── js/
+│       ├── app.js                # Catalog loader, filtering, player, persistence
+│       ├── goals.js              # Shared 39 Objectives module (localStorage)
+│       ├── telemetry.js          # Silent local-only Stealth Assessment engine
+│       └── admin.js              # Admin trends, sparklines, filters, CSV/JSON export
 ├── data/
 │   └── games.json                # Central game catalog manifest
+├── research/                     # Research reviews, viability audits & design specs
 └── games/
     ├── _template/                # Copy-ready starter template for new games
+    ├── owlbeam/                  # Flight: Future-View adaptive skyflight (Calm Mode + #ob=)
     ├── snap-jar/                 # Puzzle: drop, merge & unbolt cascades
     ├── song-tide/                # Music: melody, Pop/Glide, Sunny/Spooky & Studio
     ├── beatbox-barn/             # Music: beatbox choir, 2P Duet & Jam Studio

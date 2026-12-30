@@ -143,6 +143,8 @@
     overlay.classList.add("hidden"); ovFeedback.textContent = "";
     spawnTray();
     trays[0].x = 135; // Instant frame-1 readable first tray!
+    bbActAt = Date.now();
+    if (window.GamePadTelemetry) window.GamePadTelemetry.startSession("bento-belt", mode);
     updateUi();
   }
 
@@ -184,6 +186,11 @@
     t.filled[slotIdx] = snackId;
     const sr = slotRects(t)[slotIdx];
     const match = t.need[slotIdx] === snackId;
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc(match ? "packsOk" : "packsErr");
+      window.GamePadTelemetry.recordRt(Date.now() - bbActAt);
+    }
+    bbActAt = Date.now();
     const bx = [140, 260, 700, 820][snackId];
     flyers.push({ snack: snackId, x: bx, y: H - 20, tx: sr.x + sr.w / 2, ty: sr.y + sr.h / 2, t: 0 });
     tone(match ? 440 + slotIdx * 95 : 220, 0.09, "triangle", 0.07, match ? 580 + slotIdx * 95 : 160);
@@ -193,6 +200,7 @@
   function flipBelt() {
     if (ended) return;
     beltDir *= -1;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.inc("flips");
     tone(beltDir > 0 ? 320 : 250, 0.08, "sine", 0.06);
     updateUi();
   }
@@ -218,6 +226,12 @@
     streak += 1;
     if (streak > maxStreak) maxStreak = streak;
     if (res.bell) bells += 1;
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("boxes");
+      if (res.bell) window.GamePadTelemetry.inc("bells");
+      window.GamePadTelemetry.maxMetric("maxStreak", streak);
+      window.GamePadTelemetry.maxMetric("score", score + res.pts);
+    }
     if (window.GamePadGoals) {
       if (res.bell) window.GamePadGoals.unlock("bento-belt", "bell_stamp");
       if (boxes >= 6) window.GamePadGoals.unlock("bento-belt", "six_boxes");
@@ -244,6 +258,7 @@
       `<div class="ostat"><span>Boxes</span><strong>${boxes}</strong></div>` +
       `<div class="ostat"><span>2× Bells</span><strong>${bells}</strong></div>`;
     ovCard.textContent = `Bento Belt! · ${boxes} Boxes · ${score} pts\n${"🍱".repeat(Math.min(8, boxes || 1))} · 🔥×${maxStreak} · ${"❤️".repeat(hearts)}`;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.endSession(hearts === 0 ? "hearts" : "complete");
     overlay.classList.remove("hidden");
     updateUi();
   }
@@ -480,6 +495,7 @@
         if (x >= sr.x && x <= sr.x + sr.w && y >= sr.y && y <= sr.y + sr.h && t.filled[i] !== null) {
           flyers.push({ snack: t.filled[i], x: sr.x + sr.w / 2, y: sr.y + sr.h / 2, tx: 92, ty: 514, t: 0 });
           t.filled[i] = null; hamsterChomp = 1;
+          if (window.GamePadTelemetry) window.GamePadTelemetry.inc("hamsterTosses");
           if (window.GamePadGoals) window.GamePadGoals.unlock("bento-belt", "hamster_feed");
           tone(340, 0.08, "sine", 0.07, 480);
           return;
@@ -531,6 +547,7 @@
     else if (k === "m") { save.muted = !save.muted; persist(); updateUi(); }
   });
 
+  let bbActAt = Date.now();
   let lastAt = 0;
   function frame(now) {
     if (!lastAt) lastAt = now;

@@ -301,7 +301,7 @@
 
   let mode = "warmup", puzzle = null, known = new Map(), marks = new Map(), undoStack = [];
   let activeStamp = 0, pinnedIdx = null, hoverIdx = null, hintClues = new Set();
-  let wobbles = 0, hintsUsed = 0, elapsed = 0, won = false, lastFlipped = -1, wobbleCell = -1;
+  let wobbles = 0, hintsUsed = 0, elapsed = 0, won = false, lastFlipped = -1, wobbleCell = -1, lastActAt = Date.now();
   let timerHandle = null, lastSeed = 101;
 
   function parseHashSeed(raw) {
@@ -328,6 +328,11 @@
       if (!won) { elapsed += 1; timerEl.textContent = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`; }
     }, 1000);
     timerEl.textContent = "0:00";
+    lastActAt = Date.now();
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.startSession("critter-clues", mode);
+      window.GamePadTelemetry.maxMetric("maxSize", size);
+    }
     render();
   }
 
@@ -362,6 +367,11 @@
     const { forced } = propagateOnce(puzzle.size, puzzle.board, known);
     if (!forced.has(idx) || forced.get(idx) !== activeStamp) {
       wobbles += 1;
+      if (window.GamePadTelemetry) {
+        window.GamePadTelemetry.inc("wobbles");
+        window.GamePadTelemetry.recordRt(Date.now() - lastActAt);
+      }
+      lastActAt = Date.now();
       marks.set(idx, "🟨");
       wobbleCell = idx;
       toastEl.textContent = !forced.has(idx) ? "Not forced yet — check a glowing clue!" : "Clue says the other badge!";
@@ -372,6 +382,11 @@
     }
     undoStack.push({ known: new Map(known), marks: new Map(marks) });
     known.set(idx, activeStamp);
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("flips");
+      window.GamePadTelemetry.recordRt(Date.now() - lastActAt);
+    }
+    lastActAt = Date.now();
     if (window.GamePadGoals) window.GamePadGoals.unlock("critter-clues", "first_flip");
     if (!marks.has(idx)) marks.set(idx, "🟩");
     lastFlipped = idx;
@@ -388,6 +403,12 @@
     won = true;
     if (window.GamePadGoals) {
       window.GamePadGoals.unlock("critter-clues", puzzle.size === 3 ? "solve_warmup" : "solve_daily");
+    }
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("solved");
+      window.GamePadTelemetry.setMetric("lastSolveMs", elapsed * 1000);
+      window.GamePadTelemetry.maxMetric("maxSize", puzzle.size);
+      window.GamePadTelemetry.endSession("solved");
     }
     const stars = (wobbles === 0 && hintsUsed === 0) ? 3 : (hintsUsed === 0 && wobbles <= 2 ? 2 : 1);
     if (mode === "daily") {
@@ -491,6 +512,7 @@
       hintClues = new Set(proving.get(firstKey) || []);
       pinnedIdx = proving.get(firstKey)[0];
       hintsUsed += 1;
+      if (window.GamePadTelemetry) window.GamePadTelemetry.inc("hints");
       marks.set(firstKey, "🟨");
       toastEl.textContent = "Check the blue-ringed clue!";
       tone(740, 0.12, "sine", 0.07);
@@ -500,6 +522,7 @@
   undoBtn.addEventListener("click", () => {
     const snap = undoStack.pop();
     if (!snap || won) return;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.inc("undos");
     known = snap.known; marks = snap.marks; render();
   });
   soundBtn.addEventListener("click", () => { save.muted = !save.muted; persist(); render(); });

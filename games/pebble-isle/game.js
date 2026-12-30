@@ -178,6 +178,8 @@
     }
     newQuest();
     overlay.classList.add("hidden"); ovFeedback.textContent = "";
+    piActAt = Date.now();
+    if (window.GamePadTelemetry) window.GamePadTelemetry.startSession("pebble-isle", mode, { calmMode: true });
     updateUi();
   }
 
@@ -208,6 +210,14 @@
     const { q, r } = selectedSlot;
     const { touched, matched } = countMatches(placed, q, r, curTile);
     const isPerf = touched >= 3 && matched === touched;
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("tilesPlaced");
+      window.GamePadTelemetry.inc("touchedSum", touched);
+      window.GamePadTelemetry.inc("matchedSum", matched);
+      if (isPerf) window.GamePadTelemetry.inc("perfectTiles");
+      window.GamePadTelemetry.recordRt(Date.now() - piActAt);
+    }
+    piActAt = Date.now();
     if (window.GamePadGoals) {
       if (matched >= 3) window.GamePadGoals.unlock("pebble-isle", "match_3");
       if (isPerf) window.GamePadGoals.unlock("pebble-isle", "perfect_tile");
@@ -230,6 +240,7 @@
     // Quest check (>= target, never exact ==!)
     if (maxClusterSize(placed, quest.biome) >= quest.target) {
       questsDone += 1; score += 200;
+      if (window.GamePadTelemetry) window.GamePadTelemetry.inc("questsCleared");
       if (window.GamePadGoals) window.GamePadGoals.unlock("pebble-isle", "quest_clear");
       if (mode !== "endless") tilesLeft += 3;
       popups.push({ x: CX, y: 80, text: `QUEST DONE! +3 TILES`, color: "#047857", life: 1.25 });
@@ -258,6 +269,7 @@
       `<div class="ostat"><span>Perfects</span><strong>${perfects}</strong></div>` +
       `<div class="ostat"><span>Quests</span><strong>${questsDone}</strong></div>`;
     ovCard.textContent = `Pebble Isle · ${score} pts · ${placed.size}/37 hexes\n${"🌼🌲🏠"} · ${perfects}✨ · ${questsDone} Quests`;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.endSession("complete");
     overlay.classList.remove("hidden");
     updateUi();
   }
@@ -396,17 +408,20 @@
     const slot = toSlot(e);
     if (!slot || !isAdjacentOpen(slot.q, slot.r)) return;
     if (selectedSlot && selectedSlot.q === slot.q && selectedSlot.r === slot.r) {
-      curTile.rot = (curTile.rot + 1) % 6; playChime([392]);
+      curTile.rot = (curTile.rot + 1) % 6;
+      if (window.GamePadTelemetry) window.GamePadTelemetry.inc("rotations");
+      playChime([392]);
     } else {
       selectedSlot = slot;
     }
   });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
-  rotBtn.addEventListener("click", () => { if (curTile && !ended) { curTile.rot = (curTile.rot + 1) % 6; playChime([392]); } });
+  rotBtn.addEventListener("click", () => { if (curTile && !ended) { curTile.rot = (curTile.rot + 1) % 6; if (window.GamePadTelemetry) window.GamePadTelemetry.inc("rotations"); playChime([392]); } });
   placeBtn.addEventListener("click", placeSelected);
   undoBtn.addEventListener("click", () => {
     const snap = undoStack.pop(); if (!snap || ended) return;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.inc("undos");
     placed = snap.placed; score = snap.score; tilesLeft = snap.tilesLeft;
     perfects = snap.perfects; questsDone = snap.questsDone; curTile = snap.curTile; quest = snap.quest;
     updateUi();
@@ -433,6 +448,7 @@
     else if (k === "m") { save.muted = !save.muted; persist(); updateUi(); }
   });
 
+  let piActAt = Date.now();
   let lastAt = 0;
   function frame(now) {
     if (!lastAt) lastAt = now;

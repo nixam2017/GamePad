@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GamePad — Administrator Telemetry Console</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="./assets/css/admin.css">
+</head>
+<body>
+  <div class="ad-shell">
+    <header class="ad-header">
+      <div class="ad-brand">
+        <a href="./index.html" class="ad-back" aria-label="Back to GamePad">← Portal</a>
+        <div>
+          <h1>Administrator View</h1>
+          <p class="ad-sub">Local Session &amp; Cognitive-Proxy Telemetry · On-Device Only</p>
+        </div>
+      </div>
+      <div class="ad-header-actions hidden" id="unlocked-actions">
+        <label class="ad-inline-label" for="profile-select">Profile</label>
+        <select id="profile-select" class="ad-select" aria-label="Anonymous player profile"></select>
+        <button id="add-profile-btn" class="ad-btn" type="button">+ Slot</button>
+        <button id="lock-btn" class="ad-btn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div class="ad-disclaimer" role="note">
+      <strong>Privacy &amp; Scientific Notice:</strong>
+      All metrics stay strictly in this browser's local storage (zero servers, zero PII, zero network calls).
+      Values are <em>in-game behavioral proxies</em> (inspired by Shute's Stealth Assessment)—<strong>not</strong> medical diagnoses, IQ scores, or clinical assessments.
+      The passcode below is a <em>client-side kid-guard</em> to prevent accidental browsing, not enterprise server authentication.
+    </div>
+
+    <!-- LOCK / SETUP GATE -->
+    <section id="auth-gate" class="ad-gate" aria-label="Administrator passcode gate">
+      <div class="ad-gate-card">
+        <div class="ad-gate-icon" aria-hidden="true">🔒</div>
+        <h2 id="gate-title">Set Administrator Kid-Guard PIN</h2>
+        <p id="gate-desc">Choose a 4+ character passcode stored locally as a salted hash so young players stay in the arcade while adults can review trends.</p>
+        <form id="gate-form" class="ad-gate-form">
+          <input id="gate-input" type="password" inputmode="numeric" minlength="4" maxlength="24" placeholder="Enter passcode (4+ chars)" autocomplete="off" required>
+          <input id="gate-confirm" type="password" inputmode="numeric" minlength="4" maxlength="24" placeholder="Confirm passcode" autocomplete="off">
+          <button id="gate-submit" class="ad-btn primary" type="submit">Save &amp; Open Console</button>
+        </form>
+        <div id="gate-error" class="ad-error" aria-live="polite"></div>
+        <button id="gate-reset-link" class="ad-link-btn hidden" type="button">Forgot PIN? Wipe passcode &amp; local telemetry</button>
+      </div>
+    </section>
+
+    <!-- MAIN CONSOLE -->
+    <main id="console-main" class="hidden">
+      <div id="sample-banner" class="ad-sample-banner hidden">
+        <span><strong>SAMPLE PREVIEW ACTIVE:</strong> Showing clearly tagged synthetic sessions (<code>sample: true</code>) so you can inspect trend charts before real play data accumulates.</span>
+        <button id="clear-sample-top" class="ad-btn sm" type="button">Remove Sample Data</button>
+      </div>
+
+      <section class="ad-kpis" id="kpi-strip" aria-label="Summary metrics"></section>
+
+      <section class="ad-toolbar">
+        <div class="ad-toolbar-group">
+          <button id="sample-btn" class="ad-btn" type="button">Preview Sample Data</button>
+          <button id="export-csv-btn" class="ad-btn" type="button">Export CSV</button>
+          <button id="export-json-btn" class="ad-btn" type="button">Export JSON</button>
+        </div>
+        <div class="ad-toolbar-group">
+          <label class="ad-inline-label" for="cont-limit">Continuous Alert (m)</label>
+          <input id="cont-limit" class="ad-num" type="number" min="5" max="90" value="20">
+          <label class="ad-inline-label" for="daily-limit">Daily Target (m)</label>
+          <input id="daily-limit" class="ad-num" type="number" min="10" max="180" value="30">
+          <button id="save-cfg-btn" class="ad-btn" type="button">Save Limits</button>
+          <button id="wipe-btn" class="ad-btn danger" type="button">Wipe Data</button>
+        </div>
+      </section>
+
+      <section class="ad-section">
+        <div class="ad-sec-head">
+          <h2>Targeted Games — Longitudinal Proxy Trends</h2>
+          <p class="ad-muted">Baseline (first ≤3 real sessions) vs. Recent (last ≤3). Every session is silently monitored behind the scenes with zero kid-facing clutter.</p>
+        </div>
+        <div id="game-grid" class="ad-game-grid"></div>
+      </section>
+
+      <section class="ad-section">
+        <div class="ad-sec-head ad-row-between">
+          <div>
+            <h2>Session Log</h2>
+            <p class="ad-muted">Bounded on-device ring buffer (250 sessions max · 90-day retention).</p>
+          </div>
+          <select id="log-filter" class="ad-select" aria-label="Filter sessions by game">
+            <option value="all">All tracked games</option>
+          </select>
+        </div>
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Game</th>
+                <th>Mode</th>
+                <th>Duration</th>
+                <th>Primary</th>
+                <th>Secondary</th>
+                <th>RT Med / IQR</th>
+                <th>Drift</th>
+                <th>Calm</th>
+                <th>Signals</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ad-section ad-roles">
+        <h2>Future Role Architecture (Post-Static V2 Roadmap)</h2>
+        <div class="ad-role-grid">
+          <div class="ad-role-card">
+            <h3>Guardian / Parent</h3>
+            <p>Single-household summaries, bedtime/chapter timers, offline conversation prompts tied to games played.</p>
+          </div>
+          <div class="ad-role-card">
+            <h3>Educator / Specialist</h3>
+            <p>Anonymous classroom seat codes (<code>Desk-01..30</code>), longitudinal CSV cohorts, sensory/Calm default presets.</p>
+          </div>
+          <div class="ad-role-card">
+            <h3>Researcher (Opt-In)</h3>
+            <p>De-identified aggregated exports with explicit parental consent and external pre/post benchmark pairing.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="./assets/js/telemetry.js"></script>
+  <script defer src="./assets/js/admin.js"></script>
+</body>
+</html>

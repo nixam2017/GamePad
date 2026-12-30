@@ -293,6 +293,7 @@
     if (!saveData.secrets.includes(id)) {
       saveData.secrets.push(id);
       persistSave();
+      if (window.GamePadTelemetry) window.GamePadTelemetry.inc("newSecrets");
       if (window.GamePadGoals) {
         window.GamePadGoals.unlock("sprout-lab", "secret_1");
         if (saveData.secrets.length + saveData.phenomena.length >= 3) window.GamePadGoals.unlock("sprout-lab", "sticker_3");
@@ -311,6 +312,7 @@
       if (!meta) return;
       saveData.phenomena.push(id);
       persistSave();
+      if (window.GamePadTelemetry) window.GamePadTelemetry.inc("newPhenom");
       if (window.GamePadGoals && saveData.secrets.length + saveData.phenomena.length >= 3) {
         window.GamePadGoals.unlock("sprout-lab", "sticker_3");
       }
@@ -366,6 +368,7 @@
     gridLife.set(snap.life);
     gridVar.set(snap.var);
     undoBtn.disabled = undoStack.length === 0;
+    if (window.GamePadTelemetry) window.GamePadTelemetry.inc("undos");
     tone(420, 0.06, "sine", 0.04, 520);
   }
 
@@ -984,6 +987,7 @@
       if (count >= 1) {
         saveData.completedOrders.push(v.target);
         persistSave();
+        if (window.GamePadTelemetry) window.GamePadTelemetry.inc("visitorsDone");
         if (window.GamePadGoals) window.GamePadGoals.unlock("sprout-lab", "visitor_1");
         showToast(`${v.avatar} ${v.name} loved your ${v.label}!`);
         playDiscoveryChime();
@@ -1231,6 +1235,12 @@
     pointer.y = pt.y;
     pointer.isTouch = pt.isTouch;
     pushUndo();
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("strokes");
+      window.GamePadTelemetry.addUnique("brushes", activeBrush, "uniqueBrushCount");
+      window.GamePadTelemetry.recordRt(Date.now() - slActAt);
+    }
+    slActAt = Date.now();
     paintAt(pt.x, pt.y);
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
   });
@@ -1427,7 +1437,9 @@
   renderVisitors();
   renderToys();
 
+  let slActAt = Date.now();
   if (window.GamePadGoals) window.GamePadGoals.mount("sprout-lab");
+  if (window.GamePadTelemetry) window.GamePadTelemetry.startSession("sprout-lab", "meadow");
   if (window.location.hash && window.location.hash.startsWith("#lab=")) {
     if (!decodeGridRle(window.location.hash)) loadDiorama("meadow");
   } else {

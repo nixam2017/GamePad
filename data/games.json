@@ -61,6 +61,33 @@
       "author": "GamePad Studio"
     },
     {
+      "id": "owlbeam",
+      "title": "Owlbeam!",
+      "tagline": "Glide Fenn the scarfed owl through twilight clouds, spotlight magic charms, and rest at the Starlight Nest!",
+      "description": "Soar through 5 breezy twilight waves as Fenn the aviator owl! Your warm headlamp beam reveals glowing Star, Crescent, and Bell lanterns—tap to Hoot-Snatch matches, hold back on sneaky soot-lures for goofy bubble-toots, thread slipstream Breeze Hoops, chase the UTC Daily Flight with #ob= postcards, and unwind with frame-1 Calm Mode. Zero ads, zero reading required.",
+      "category": "Flight",
+      "tags": [
+        "flight",
+        "cozy",
+        "daily",
+        "zero-text",
+        "calm-mode",
+        "touch-ready"
+      ],
+      "entry": "./games/owlbeam/index.html",
+      "thumbnail": "./games/owlbeam/cover.svg",
+      "controls": [
+        "Mouse glide / Touch offset-drag / ↑↓ or W/S — Fly Fenn & sweep the golden beam",
+        "Click / Space / Enter / Bell button — Hoot-Snatch matching lantern",
+        "C — Calm / Low-Sensory Mode · M — Sound · P — Pause · R — Restart flight"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1 Player",
+      "featured": false,
+      "addedAt": "2026-12-30",
+      "author": "GamePad Studio"
+    },
+    {
       "id": "critter-clues",
       "title": "Critter Clues!",
       "tagline": "Zero-text daily animal deduction grid\u2014every single flip is logically guaranteed!",

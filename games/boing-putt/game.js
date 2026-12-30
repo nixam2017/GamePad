@@ -138,10 +138,13 @@
       seed = customSeed || todaySeed();
       dailyOrder = getDailyOrder(seed);
       dailyStep = 0; cupScores = [];
+      if (window.GamePadTelemetry) window.GamePadTelemetry.startSession("boing-putt", "daily");
       loadHole(dailyOrder[0], false);
     } else {
+      if (window.GamePadTelemetry) window.GamePadTelemetry.startSession("boing-putt", "tour");
       loadHole(0, false);
     }
+    bpActAt = Date.now();
   }
 
   function updateUi() {
@@ -172,6 +175,12 @@
       popup(ball.x, ball.y - 26, "RE-SLING!", "#0284c7");
     }
     ball.vx = vx; ball.vy = vy; ball.moving = true;
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("shots");
+      if (isResling) window.GamePadTelemetry.inc("reSlings");
+      window.GamePadTelemetry.recordRt(Date.now() - bpActAt);
+    }
+    bpActAt = Date.now();
     tone(isResling ? 540 : 280, 0.12, "triangle", 0.09, isResling ? 880 : 160);
     updateUi();
   }
@@ -183,6 +192,12 @@
     const prev = save.stars[String(holeIdx)] || 0;
     if (starsEarned > prev) { save.stars[String(holeIdx)] = starsEarned; persist(); }
     if (starsEarned === 3 && window.GamePadGoals) window.GamePadGoals.unlock("boing-putt", "three_star");
+    if (window.GamePadTelemetry) {
+      window.GamePadTelemetry.inc("holesCleared");
+      window.GamePadTelemetry.inc("parSum", h.par);
+      if (starsEarned === 3) window.GamePadTelemetry.inc("threeStars");
+    }
+    bpActAt = Date.now();
     burst(h.cup[0], h.cup[1], ["#f5c542", "#70e000", "#ef4444", "#fff"], 26);
     [523, 659, 784, 1046].forEach((f, i) => window.setTimeout(() => tone(f, 0.2, "triangle", 0.09), i * 75));
 
@@ -204,6 +219,7 @@
         ovCard.textContent = `Boing Putt! #${seed}\n${badges} · ${tot}/${totPar} · Max ×${Math.max(...cupScores.map((c) => c.banks), 1)}`;
         ovCard.classList.remove("hidden"); ovShareBtn.classList.remove("hidden");
         ovPrimaryBtn.textContent = "Play Again";
+        if (window.GamePadTelemetry) window.GamePadTelemetry.endSession("cup_complete");
       } else {
         ovCard.classList.add("hidden"); ovShareBtn.classList.add("hidden");
         ovPrimaryBtn.textContent = "Next Cup Hole";
@@ -276,6 +292,7 @@
           const spd = Math.max(360, Math.hypot(ball.vx, ball.vy) * 1.12);
           ball.vx = nx * spd; ball.vy = ny * spd;
           bankCount += 1; reSlings = 1;
+          if (window.GamePadTelemetry) window.GamePadTelemetry.inc("bankHits");
           if (window.GamePadGoals) window.GamePadGoals.unlock("boing-putt", "bank_hit");
           popup(b.x, b.y - b.r - 12, `×${bankCount} BOING!`, "#92400e");
           burst(ball.x, ball.y, ["#ef4444", "#fff", "#f5c542"], 8);
@@ -300,7 +317,10 @@
           tone(220, 0.18, "sine", 0.09, 100);
           ball.x = lastLaunch[0]; ball.y = lastLaunch[1];
           ball.vx = 0; ball.vy = 0; ball.moving = false;
-          strokes += 1; reSlings = 1; updateUi(); return;
+          strokes += 1; reSlings = 1;
+          if (window.GamePadTelemetry) window.GamePadTelemetry.inc("waterResets");
+          bpActAt = Date.now();
+          updateUi(); return;
         }
       }
 
@@ -488,6 +508,7 @@
     }
   });
 
+  let bpActAt = Date.now();
   let lastAt = 0;
   function frame(now) {
     if (!lastAt) lastAt = now;
