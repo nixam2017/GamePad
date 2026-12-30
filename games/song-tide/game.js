@@ -1728,12 +1728,32 @@
     stPresetSel.blur();
   });
   onBtn(stClearBtn, () => { studio.cells = Array.from({ length: STUDIO_STEPS }, () => null); stFeedback.textContent = ""; });
+  function buildShareUrl(gameId, hashStr) {
+    const cleanHash = hashStr.startsWith("#") ? hashStr : `#${hashStr}`;
+    try {
+      if (
+        window.parent &&
+        window.parent !== window &&
+        window.parent.location &&
+        window.parent.location.origin === window.location.origin
+      ) {
+        const u = new URL(window.parent.location.href);
+        u.searchParams.set("game", gameId);
+        u.hash = cleanHash;
+        return u.toString();
+      }
+    } catch (_err) {
+      // Cross-origin embed: fall back to standalone URL
+    }
+    return `${window.location.href.split("#")[0]}${cleanHash}`;
+  }
+
   onBtn(stShareBtn, async () => {
     const code = `#song=${encodeStudioCode()}`;
     songCodeInput.value = code;
-    const base = window.location.href.split("#")[0];
+    const shareUrl = buildShareUrl("song-tide", code);
     try {
-      await navigator.clipboard.writeText(`${base}${code}`);
+      await navigator.clipboard.writeText(shareUrl);
       stFeedback.textContent = "Link copied!";
     } catch (_err) {
       stFeedback.textContent = "Ready to copy!";

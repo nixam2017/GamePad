@@ -969,13 +969,33 @@
     studio.grid = Array.from({ length: 4 }, () => Array(STEPS).fill(0));
     renderSequencer();
   });
+  function buildShareUrl(gameId, hashStr) {
+    const cleanHash = hashStr.startsWith("#") ? hashStr : `#${hashStr}`;
+    try {
+      if (
+        window.parent &&
+        window.parent !== window &&
+        window.parent.location &&
+        window.parent.location.origin === window.location.origin
+      ) {
+        const u = new URL(window.parent.location.href);
+        u.searchParams.set("game", gameId);
+        u.hash = cleanHash;
+        return u.toString();
+      }
+    } catch (_err) {
+      // Cross-origin embed: fall back to standalone URL
+    }
+    return `${window.location.href.split("#")[0]}${cleanHash}`;
+  }
+
   shareBeatBtn.addEventListener("click", async () => {
     const code = encodeBeatCode();
     beatCodeInput.value = code;
-    const base = window.location.href.split("#")[0];
+    const shareUrl = buildShareUrl("beatbox-barn", `#beat=${code}`);
     try {
-      await navigator.clipboard.writeText(`${base}#beat=${code}`);
-      beatFeedback.textContent = "Copied #beat= link!";
+      await navigator.clipboard.writeText(shareUrl);
+      beatFeedback.textContent = "Copied share link!";
     } catch (_err) {
       beatFeedback.textContent = "Code ready to copy!";
     }

@@ -7,10 +7,10 @@
     {
       "id": "snap-jar",
       "title": "SnapJar",
-      "tagline": "Drop bouncy critter-orbs, pop Star-Bolts, and trigger huge shelf-drop merge cascades.",
-      "description": "Aim and drop expressive squishy orbs onto pinned acrylic shelves inside a sunlit tinker jar. Merge matching buddies to spin Star-Bolts loose, unleash avalanche chain reactions, and beat 16 Blueprint Jars or Endless Fizz—with fair shuffled drops, Swap Pocket, Undo, and zero ads.",
+      "tagline": "Drop bouncy critter-orbs, pop Star-Bolts, and chase the Daily Jar with friend links.",
+      "description": "Aim and drop expressive squishy orbs onto pinned acrylic shelves inside a sunlit tinker jar. Merge matching buddies to spin Star-Bolts loose, unleash avalanche chain reactions, play the Daily Seeded Jar with emoji score cards and #s= friend challenges, or tackle 16 Blueprint Jars—zero ads.",
       "category": "Puzzle",
-      "tags": ["puzzle", "physics", "merge", "touch-ready"],
+      "tags": ["puzzle", "physics", "daily", "touch-ready"],
       "entry": "./games/snap-jar/index.html",
       "thumbnail": "./games/snap-jar/cover.svg",
       "controls": [
@@ -24,6 +24,29 @@
       "aspectRatio": "4:3",
       "players": "1 Player",
       "featured": true,
+      "addedAt": "2026-12-29",
+      "author": "GamePad Studio"
+    },
+    {
+      "id": "oops-express",
+      "title": "Oops Express!",
+      "tagline": "Drive a bouncy cardboard rig over giggling prank bridges—solo or 2P Buddy Co-Pilot!",
+      "description": "Deliver your wobbling birthday cake across 6 handcrafted Cardboard Canyon tracks! Spot cheeky Giggle Tells before planks drop, bumpers spring, or mailboxes sprout sneakers and run away. Swing over gaps on Brass Hook Pegs, race your translucent ghost on instant retries, share #ox= time challenges, or team up in 2-player Buddy Co-Pilot mode!",
+      "category": "Physics",
+      "tags": ["physics", "co-op", "comedy", "touch-ready"],
+      "entry": "./games/oops-express/index.html",
+      "thumbnail": "./games/oops-express/cover.svg",
+      "controls": [
+        "1P: A/D or Left/Right — Drive & balance Cardboard Kart",
+        "1P: Space / W / Up — Spring-Hop or Bungee-Swing on Brass Pegs",
+        "2P Buddy P1 (Driver): A/D drive · W hop",
+        "2P Buddy P2 (Hook Buddy): Left/Right aim · Up hook · Down Prank-Freeze Bell",
+        "R — Instant restart with ghost · P — Pause · M — Mute sound",
+        "On-screen translucent thumb pads on touch devices (1P & 2P)"
+      ],
+      "aspectRatio": "16:10",
+      "players": "1–2 Players",
+      "featured": false,
       "addedAt": "2026-12-29",
       "author": "GamePad Studio"
     },
@@ -110,6 +133,7 @@
       "aspectRatio": "16:10",
       "players": "1 Player",
       "featured": false,
+      "tier": "classic",
       "addedAt": "2026-12-29",
       "author": "GamePad Starter"
     },
@@ -131,6 +155,7 @@
       "aspectRatio": "16:10",
       "players": "1 Player",
       "featured": false,
+      "tier": "classic",
       "addedAt": "2026-12-29",
       "author": "GamePad Starter"
     },
@@ -152,6 +177,7 @@
       "aspectRatio": "4:3",
       "players": "1 Player",
       "featured": false,
+      "tier": "classic",
       "addedAt": "2026-12-29",
       "author": "GamePad Starter"
     }

@@ -1324,12 +1324,32 @@
     shareFeedback.textContent = `Code ready (${shareCodeInput.value.length} chars)!`;
   });
 
+  function buildShareUrl(gameId, hashStr) {
+    const cleanHash = hashStr.startsWith("#") ? hashStr : `#${hashStr}`;
+    try {
+      if (
+        window.parent &&
+        window.parent !== window &&
+        window.parent.location &&
+        window.parent.location.origin === window.location.origin
+      ) {
+        const u = new URL(window.parent.location.href);
+        u.searchParams.set("game", gameId);
+        u.hash = cleanHash;
+        return u.toString();
+      }
+    } catch (_err) {
+      // Cross-origin embed: fall back to standalone URL
+    }
+    return `${window.location.href.split("#")[0]}${cleanHash}`;
+  }
+
   copyCodeBtn.addEventListener("click", async () => {
     const code = shareCodeInput.value.trim() || encodeGridRle();
     shareCodeInput.value = code;
-    const base = window.location.href.split("#")[0];
+    const shareUrl = buildShareUrl("sprout-lab", `#lab=${code}`);
     try {
-      await navigator.clipboard.writeText(`${base}#lab=${code}`);
+      await navigator.clipboard.writeText(shareUrl);
       shareFeedback.textContent = "Share link copied!";
     } catch (_err) {
       shareFeedback.textContent = "Select & copy the code above.";

@@ -13,12 +13,12 @@
         <span class="game-wordmark">SnapJar</span>
         <div class="mode-switch" role="tablist" aria-label="Game Mode">
           <button id="mode-endless-btn" class="mode-pill active" type="button" role="tab" aria-selected="true">Endless Fizz</button>
-          <button id="mode-jars-btn" class="mode-pill" type="button" role="tab" aria-selected="false">Blueprint Jars</button>
+          <button id="mode-daily-btn" class="mode-pill daily-pill" type="button" role="tab" aria-selected="false">Daily Jar</button>
+          <button id="open-levels-btn" class="mode-pill" type="button" role="tab" aria-selected="false" title="Choose Blueprint Jar (1-16)">Jars (16)</button>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="open-levels-btn" class="tb-btn" type="button" title="Choose Blueprint Jar (1-16)">Jars (16)</button>
         <button id="open-shelf-btn" class="tb-btn" type="button" title="Themes & Sticker Shelf">
           Shelf <span id="star-pill" class="star-pill">0★</span>
         </button>
@@ -46,10 +46,13 @@
           <div id="overlay-stars" class="overlay-stars hidden" aria-label="Stars earned"></div>
           <p id="overlay-sub">Awesome cascading!</p>
           <div id="overlay-stats" class="overlay-stats"></div>
+          <pre id="overlay-emoji-card" class="emoji-card hidden"></pre>
           <div class="modal-actions">
             <button id="overlay-secondary-btn" class="m-btn ghost hidden" type="button">Jars Menu</button>
+            <button id="overlay-share-btn" class="m-btn share hidden" type="button">Copy Challenge</button>
             <button id="overlay-primary-btn" class="m-btn primary" type="button">Play Again</button>
           </div>
+          <div id="overlay-share-feedback" class="share-feedback" aria-live="polite"></div>
         </div>
       </div>
 

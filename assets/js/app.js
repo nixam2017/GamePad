@@ -52,6 +52,9 @@
     emptySubtitle: document.getElementById("empty-subtitle"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     gamesGrid: document.getElementById("games-grid"),
+    classicShelf: document.getElementById("classic-shelf"),
+    classicSummary: document.getElementById("classic-summary"),
+    classicGrid: document.getElementById("classic-grid"),
 
     playerView: document.getElementById("player-view"),
     backBtn: document.getElementById("back-btn"),
@@ -188,7 +191,9 @@
   function updateFavoriteIndicators() {
     dom.favCount.textContent = String(state.favorites.size);
 
-    const cards = dom.gamesGrid.querySelectorAll(".game-card");
+    const cards = dom.browseView
+      ? dom.browseView.querySelectorAll(".game-card")
+      : dom.gamesGrid.querySelectorAll(".game-card");
     cards.forEach((card) => {
       const id = card.dataset.gameId;
       const btn = card.querySelector(".fav-card-btn");
@@ -522,6 +527,13 @@
     return card;
   }
 
+  function sanitizeHash(rawHash) {
+    if (typeof rawHash !== "string") return "";
+    const trimmed = rawHash.trim();
+    if (!trimmed || !trimmed.startsWith("#")) return "";
+    return /^#[a-zA-Z0-9_.,=+/-]{1,20000}$/.test(trimmed) ? trimmed : "";
+  }
+
   function applyFiltersAndRender() {
     renderFeaturedBanner();
     renderRecentStrip();
@@ -529,11 +541,13 @@
     state.filteredGames = getFilteredAndSortedGames();
     state.gpFocusedIndex = -1;
     dom.gamesGrid.innerHTML = "";
+    if (dom.classicGrid) dom.classicGrid.innerHTML = "";
 
     const total = state.filteredGames.length;
     dom.resultsCount.textContent = `${total} ${total === 1 ? "game" : "games"}`;
 
     if (total === 0) {
+      if (dom.classicShelf) dom.classicShelf.classList.add("hidden");
       if (state.collection === "favorites" && state.favorites.size === 0 && !state.search.trim()) {
         dom.emptyTitle.textContent = "No favorites saved yet";
         dom.emptySubtitle.textContent = "Click the heart icon on any game card to pin it here.";
@@ -546,6 +560,38 @@
     }
 
     dom.emptyState.classList.add("hidden");
+
+    const useSplitShelf =
+      dom.classicShelf &&
+      dom.classicGrid &&
+      !state.search.trim() &&
+      state.collection === "all" &&
+      state.category === "All" &&
+      state.players === "all";
+
+    if (useSplitShelf) {
+      const originals = state.filteredGames.filter((g) => g.tier !== "classic");
+      const classics = state.filteredGames.filter((g) => g.tier === "classic");
+
+      const origFrag = document.createDocumentFragment();
+      originals.forEach((game, idx) => origFrag.appendChild(createGameCard(game, idx)));
+      dom.gamesGrid.appendChild(origFrag);
+
+      if (classics.length > 0) {
+        const clsFrag = document.createDocumentFragment();
+        classics.forEach((game, idx) => clsFrag.appendChild(createGameCard(game, originals.length + idx)));
+        dom.classicGrid.appendChild(clsFrag);
+        if (dom.classicSummary) {
+          dom.classicSummary.textContent = `Classic Starters (${classics.length})`;
+        }
+        dom.classicShelf.classList.remove("hidden");
+      } else {
+        dom.classicShelf.classList.add("hidden");
+      }
+      return;
+    }
+
+    if (dom.classicShelf) dom.classicShelf.classList.add("hidden");
     const frag = document.createDocumentFragment();
     state.filteredGames.forEach((game, idx) => {
       frag.appendChild(createGameCard(game, idx));
@@ -629,7 +675,10 @@
     dom.controlsDrawer.classList.add("hidden");
     dom.toggleControlsBtn.setAttribute("aria-expanded", "false");
 
-    dom.standaloneLink.href = entryUrl;
+    const safeHash = sanitizeHash(options.hash || "");
+    const fullEntryUrl = entryUrl + safeHash;
+
+    dom.standaloneLink.href = fullEntryUrl;
     setAspectRatioClass(game.aspectRatio);
     updateFavoriteIndicators();
 
@@ -637,7 +686,7 @@
     dom.playerView.classList.remove("hidden");
 
     dom.frameLoader.classList.remove("hidden");
-    dom.gameFrame.src = entryUrl;
+    dom.gameFrame.src = fullEntryUrl;
     dom.gameFrame.title = `${game.title} — Game Viewport`;
 
     document.title = `${game.title} — ${state.portalTitle}`;
@@ -645,6 +694,7 @@
     if (options.pushUrl !== false) {
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("game", game.id);
+      nextUrl.hash = safeHash;
       window.history.pushState({ game: game.id }, "", nextUrl);
     }
 
@@ -665,8 +715,9 @@
 
     if (options.updateHistory !== false) {
       const nextUrl = new URL(window.location.href);
-      if (nextUrl.searchParams.has("game")) {
+      if (nextUrl.searchParams.has("game") || nextUrl.hash) {
         nextUrl.searchParams.delete("game");
+        nextUrl.hash = "";
         window.history.pushState({}, "", nextUrl);
       }
     }
@@ -683,8 +734,9 @@
 
     dom.frameLoader.classList.remove("hidden");
     dom.gameFrame.src = "about:blank";
+    const fullEntryUrl = entryUrl + sanitizeHash(window.location.hash);
     window.setTimeout(() => {
-      dom.gameFrame.src = entryUrl;
+      dom.gameFrame.src = fullEntryUrl;
     }, 30);
   }
 
@@ -752,7 +804,7 @@
 
       const initialGame = new URLSearchParams(window.location.search).get("game");
       if (initialGame) {
-        openGame(initialGame, { pushUrl: false });
+        openGame(initialGame, { pushUrl: false, hash: window.location.hash });
       }
     } catch (err) {
       const isFileProto = window.location.protocol === "file:";
@@ -987,7 +1039,7 @@
     window.addEventListener("popstate", () => {
       const nextGame = new URLSearchParams(window.location.search).get("game");
       if (nextGame) {
-        openGame(nextGame, { pushUrl: false, skipRecordPlay: true });
+        openGame(nextGame, { pushUrl: false, skipRecordPlay: true, hash: window.location.hash });
       } else if (state.activeGameId) {
         closePlayer({ updateHistory: false });
       }

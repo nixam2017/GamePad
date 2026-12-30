@@ -586,6 +586,50 @@ body {
   gap: 20px;
 }
 
+.classic-shelf {
+  margin-top: 28px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: rgba(17, 21, 36, 0.65);
+  overflow: hidden;
+}
+
+.classic-summary {
+  padding: 13px 18px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.classic-summary::-webkit-details-marker {
+  display: none;
+}
+
+.classic-summary::after {
+  content: "Show +";
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.classic-shelf[open] .classic-summary::after {
+  content: "Hide −";
+}
+
+.classic-summary:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.classic-grid {
+  padding: 4px 18px 18px;
+}
+
 .game-card {
   position: relative;
   display: flex;

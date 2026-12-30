@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Oops Express! — Cardboard Canyon Delivery</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <span class="wordmark">Oops Express!</span>
+        <div class="mode-switch" role="tablist" aria-label="Player mode">
+          <button id="mode-1p-btn" class="pill active" type="button" role="tab" aria-selected="true">1P Solo</button>
+          <button id="mode-2p-btn" class="pill" type="button" role="tab" aria-selected="false">2P Buddy</button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="tracks-btn" class="tb-btn" type="button">Tracks <span id="star-total" class="star-pill">0/18★</span></button>
+        <button id="sound-btn" class="tb-btn" type="button" aria-pressed="true" title="Mute (M)">Sound</button>
+        <button id="pause-btn" class="tb-btn" type="button" title="Pause (P)">Pause</button>
+        <button id="restart-btn" class="tb-btn accent" type="button" title="Instant Restart (R)">Retry</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="ox-canvas" width="1280" height="800" aria-label="Oops Express game canvas"></canvas>
+
+      <!-- On-screen translucent thumb pads -->
+      <div id="touch-p1" class="touch-left" aria-label="Driver controls">
+        <button id="pad-left" class="tpad" type="button">◀</button>
+        <button id="pad-right" class="tpad" type="button">▶</button>
+      </div>
+      <div id="touch-p2" class="touch-right" aria-label="Hop and Buddy Co-Pilot controls">
+        <button id="pad-bell" class="tpad bell hidden" type="button">🔔</button>
+        <button id="pad-hop" class="tpad hop" type="button">HOP</button>
+      </div>
+
+      <!-- Result / Pause Overlay -->
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ov-title">
+        <div class="modal-card">
+          <div id="ov-badge" class="badge">TRACK 1/6</div>
+          <h2 id="ov-title">Delivered!</h2>
+          <div id="ov-stars" class="stars hidden"></div>
+          <p id="ov-sub">Nice driving!</p>
+          <div id="ov-stats" class="stats"></div>
+          <div class="modal-actions">
+            <button id="ov-tracks-btn" class="m-btn ghost" type="button">Tracks</button>
+            <button id="ov-share-btn" class="m-btn share hidden" type="button">Copy Challenge</button>
+            <button id="ov-primary-btn" class="m-btn primary" type="button">Next Track</button>
+          </div>
+          <div id="ov-feedback" class="feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- 6-Track Selector Drawer -->
+      <div id="tracks-drawer" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tracks-title">
+        <div class="drawer-card">
+          <div class="drawer-head">
+            <div>
+              <h2 id="tracks-title">Cardboard Canyon (6 Tracks)</h2>
+              <p class="drawer-sub">Finish = 1★ · Keep Cake = 2★ · Beat Par or 0-Crash = 3★</p>
+            </div>
+            <button id="close-tracks-btn" class="close-x" type="button" aria-label="Close tracks">&times;</button>
+          </div>
+          <div id="tracks-grid" class="tracks-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>

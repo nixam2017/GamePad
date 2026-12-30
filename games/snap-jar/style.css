@@ -295,17 +295,18 @@ body {
 
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .m-btn {
   height: 40px;
-  padding: 0 20px;
+  padding: 0 18px;
   border-radius: 12px;
   border: 2px solid var(--wood);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 800;
   cursor: pointer;
 }
@@ -315,9 +316,39 @@ body {
   color: var(--wood-dark);
 }
 
+.m-btn.share {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  border-color: #047857;
+  color: #022c22;
+}
+
 .m-btn.ghost {
   background: #fffbeb;
   color: var(--wood);
+}
+
+.emoji-card {
+  margin: 0 auto 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef9c3;
+  border: 1.5px dashed rgba(120, 53, 15, 0.35);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--wood-dark);
+  text-align: center;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.share-feedback {
+  min-height: 18px;
+  margin-top: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #047857;
 }
 
 .drawer-card {

@@ -73,7 +73,7 @@
   const canvas = document.getElementById("snapjar-canvas");
   const ctx = canvas.getContext("2d");
   const modeEndlessBtn = document.getElementById("mode-endless-btn");
-  const modeJarsBtn = document.getElementById("mode-jars-btn");
+  const modeDailyBtn = document.getElementById("mode-daily-btn");
   const openLevelsBtn = document.getElementById("open-levels-btn");
   const openShelfBtn = document.getElementById("open-shelf-btn");
   const starPill = document.getElementById("star-pill");
@@ -90,8 +90,11 @@
   const overlayStars = document.getElementById("overlay-stars");
   const overlaySub = document.getElementById("overlay-sub");
   const overlayStats = document.getElementById("overlay-stats");
+  const overlayEmojiCard = document.getElementById("overlay-emoji-card");
   const overlayPrimaryBtn = document.getElementById("overlay-primary-btn");
+  const overlayShareBtn = document.getElementById("overlay-share-btn");
   const overlaySecondaryBtn = document.getElementById("overlay-secondary-btn");
+  const overlayShareFeedback = document.getElementById("overlay-share-feedback");
 
   const levelsDrawer = document.getElementById("levels-drawer");
   const closeLevelsBtn = document.getElementById("close-levels-btn");
@@ -117,8 +120,76 @@
       discoveredTiers: [0, 1],
       badges: [],
       activeTheme: "honey",
-      muted: false
+      muted: false,
+      dailyBest: 0,
+      dailyBestDate: "",
+      dailyLastDate: "",
+      dailyStreak: 0
     };
+  }
+
+  // Deterministic PRNG & Daily / Challenge Helpers
+  const ORB_EMOJIS = ["🍓", "🍏", "🍋", "🍑", "🍇", "🥝", "☁️", "👑"];
+
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function todayUtcSeed() {
+    const d = new Date();
+    return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  }
+
+  function seedToDateStr(seed) {
+    const s = String(seed);
+    if (s.length === 8) return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+    return `#${s}`;
+  }
+
+  function prevUtcDateStr(dateStr) {
+    const parts = dateStr.split("-").map(Number);
+    if (parts.length !== 3) return "";
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - 1));
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(d.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseChallengeHash(rawHash) {
+    const m = String(rawHash || "").match(/^#s=(\d{6,8})-(\d{1,7})-(\d{1,3})$/);
+    if (!m) return null;
+    const seed = Number(m[1]);
+    const targetScore = Number(m[2]);
+    const targetCombo = Number(m[3]);
+    if (!Number.isFinite(seed) || seed <= 0) return null;
+    return { seed, targetScore, targetCombo };
+  }
+
+  function buildShareUrl(gameId, hashStr) {
+    const cleanHash = hashStr.startsWith("#") ? hashStr : `#${hashStr}`;
+    try {
+      if (
+        window.parent &&
+        window.parent !== window &&
+        window.parent.location &&
+        window.parent.location.origin === window.location.origin
+      ) {
+        const u = new URL(window.parent.location.href);
+        u.searchParams.set("game", gameId);
+        u.hash = cleanHash;
+        return u.toString();
+      }
+    } catch (_err) {
+      // Cross-origin embed: fall back to standalone URL
+    }
+    return `${window.location.href.split("#")[0]}${cleanHash}`;
   }
 
   function loadSave() {
@@ -249,8 +320,14 @@
   }
 
   // Runtime State
-  let mode = "endless"; // "endless" | "blueprint"
+  let mode = "endless"; // "endless" | "daily" | "blueprint"
   let blueprintIdx = 0;
+  let activeSeed = todayUtcSeed();
+  let activeRng = null;
+  let activeChallenge = null; // { seed, targetScore, targetCombo }
+  let beatChallengeFired = false;
+  let runMaxCombo = 1;
+  let runPeakTier = 1;
   let status = "playing"; // "playing" | "paused" | "gameover" | "won"
   let orbs = [];
   let ledges = [];
@@ -299,9 +376,13 @@
     return Math.max(lo, Math.min(hi, v));
   }
 
+  function rand() {
+    return activeRng ? activeRng() : Math.random();
+  }
+
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rand() * (i + 1));
       const tmp = arr[i];
       arr[i] = arr[j];
       arr[j] = tmp;
@@ -311,7 +392,7 @@
 
   function refillBag() {
     const items = [0, 0, 0, 1, 1, 1, 2, 2];
-    if (highestTier >= 4 && mode === "endless") {
+    if (highestTier >= 4 && (mode === "endless" || mode === "daily")) {
       items.push(3);
     }
     bag = shuffle(items);
@@ -325,6 +406,7 @@
   function createOrb(x, y, tier, ageVal) {
     unlockTier(tier);
     if (tier > highestTier) highestTier = tier;
+    if (tier > runPeakTier) runPeakTier = tier;
     return {
       id: nextOrbId++,
       x,
@@ -457,9 +539,21 @@
     popups.push({ x, y, text, color, scale: scale || 1, life: 0.95, maxLife: 0.95 });
   }
 
-  function startRound(newMode, bpIndex) {
+  function startRound(newMode, bpIndex, customChallenge) {
     mode = newMode || mode;
     if (typeof bpIndex === "number") blueprintIdx = clamp(bpIndex, 0, BLUEPRINTS.length - 1);
+    if (customChallenge !== undefined) activeChallenge = customChallenge;
+
+    if (mode === "daily") {
+      activeSeed = activeChallenge ? activeChallenge.seed : todayUtcSeed();
+      activeRng = makeRng(activeSeed);
+    } else if (mode === "endless") {
+      activeSeed = (Date.now() % 80000000) + 10000000;
+      activeRng = makeRng(activeSeed);
+      if (customChallenge === undefined) activeChallenge = null;
+    } else {
+      activeRng = null;
+    }
 
     status = "playing";
     orbs = [];
@@ -472,6 +566,9 @@
     shelvesPopped = 0;
     starsCollected = 0;
     highestTier = 1;
+    runPeakTier = 1;
+    runMaxCombo = 1;
+    beatChallengeFired = false;
     wrenchProgress = 0;
     wrenchCharges = 0;
     comboCount = 0;
@@ -486,8 +583,11 @@
     undoBtn.disabled = true;
     bag = [];
     endlessShelfNextMerge = 18;
-    firstDropHint = mode === "endless";
+    firstDropHint = mode === "endless" || mode === "daily";
     overlay.classList.add("hidden");
+    overlayEmojiCard.classList.add("hidden");
+    overlayShareBtn.classList.add("hidden");
+    overlayShareFeedback.textContent = "";
     levelsDrawer.classList.add("hidden");
     shelfDrawer.classList.add("hidden");
 
@@ -500,6 +600,21 @@
       nextQueue = [1, 0];
       aimX = 332;
       refillBag();
+    } else if (mode === "daily") {
+      // Seeded Daily Jar layout (deterministic across all players for the same seed!)
+      const side = rand() < 0.5 ? -1 : 1;
+      const ledgeX = 400 + side * Math.round(18 + rand() * 34);
+      const ledgeY = 306 + Math.round(rand() * 30);
+      const angle = -side * (0.06 + rand() * 0.08);
+      const boltTier = Math.floor(rand() * 2); // 0 or 1 so click-1 feels great
+      const orbX = ledgeX - side * 24;
+      ledges.push(makeLedge({ x: ledgeX, y: ledgeY, len: 192, angle, stars: 1, bolts: [{ off: side * 14, tier: boltTier }] }));
+      orbs.push(createOrb(orbX, ledgeY - 36, 0, 2.0));
+      orbs.push(createOrb(400 - side * 78, 520, 1, 2.0));
+      refillBag();
+      currentTier = 0;
+      nextQueue = [drawFromBag(), drawFromBag()];
+      aimX = orbX;
     } else {
       const bp = BLUEPRINTS[blueprintIdx];
       ledges = bp.ledges.map(makeLedge);
@@ -516,8 +631,10 @@
   function updateUiChrome() {
     modeEndlessBtn.classList.toggle("active", mode === "endless");
     modeEndlessBtn.setAttribute("aria-selected", String(mode === "endless"));
-    modeJarsBtn.classList.toggle("active", mode === "blueprint");
-    modeJarsBtn.setAttribute("aria-selected", String(mode === "blueprint"));
+    modeDailyBtn.classList.toggle("active", mode === "daily");
+    modeDailyBtn.setAttribute("aria-selected", String(mode === "daily"));
+    openLevelsBtn.classList.toggle("active", mode === "blueprint");
+    openLevelsBtn.setAttribute("aria-selected", String(mode === "blueprint"));
     starPill.textContent = `${totalStars()}★`;
     soundBtn.textContent = saveData.muted ? "Muted" : "Sound";
     soundBtn.classList.toggle("muted-off", saveData.muted);
@@ -529,7 +646,7 @@
   }
 
   function maybeSpawnEndlessLedge() {
-    if (mode !== "endless") return;
+    if (mode !== "endless" && mode !== "daily") return;
     const pinnedCount = ledges.filter((l) => l.state === "pinned").length;
     if (pinnedCount > 0 || totalMerges < endlessShelfNextMerge) return;
 
@@ -538,13 +655,13 @@
     orbs.forEach((o) => { minY = Math.min(minY, o.y - o.r); });
     if (minY < 340) return;
 
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const angle = side * (0.06 + Math.random() * 0.09);
-    const x = 400 + side * (22 + Math.random() * 24);
+    const side = rand() < 0.5 ? -1 : 1;
+    const angle = side * (0.06 + rand() * 0.09);
+    const x = 400 + side * (22 + rand() * 24);
     const twoBolts = totalMerges >= 34;
     const bolts = twoBolts
-      ? [{ off: -52, tier: Math.floor(Math.random() * 3) }, { off: 52, tier: Math.floor(Math.random() * 3) }]
-      : [{ off: side * 20, tier: Math.floor(Math.random() * 3) }];
+      ? [{ off: -52, tier: Math.floor(rand() * 3) }, { off: 52, tier: Math.floor(rand() * 3) }]
+      : [{ off: side * 20, tier: Math.floor(rand() * 3) }];
 
     ledges.push(makeLedge({ x, y: 272, len: twoBolts ? 210 : 178, angle, stars: twoBolts ? 2 : 1, bolts }));
     endlessShelfNextMerge = totalMerges + 18;
@@ -715,6 +832,7 @@
           totalMerges += 1;
           comboCount = comboTimer > 0 ? comboCount + 1 : 1;
           comboTimer = 2.4;
+          if (comboCount > runMaxCombo) runMaxCombo = comboCount;
           if (comboCount > saveData.maxCombo) {
             saveData.maxCombo = comboCount;
             persistSave();
@@ -796,6 +914,22 @@
             saveData.bestScore = score;
             persistSave();
           }
+          if (mode === "daily") {
+            const todayStr = seedToDateStr(todayUtcSeed());
+            if (!activeChallenge && activeSeed === todayUtcSeed()) {
+              if (saveData.dailyBestDate !== todayStr || score > saveData.dailyBest) {
+                saveData.dailyBest = score;
+                saveData.dailyBestDate = todayStr;
+                persistSave();
+              }
+            }
+            if (activeChallenge && !beatChallengeFired && score > activeChallenge.targetScore) {
+              beatChallengeFired = true;
+              burstConfetti(400, 220, "#fbbf24", 28);
+              playFanfare();
+              spawnPopup(400, 200, "YOU BEAT IT!", "#047857", 1.35);
+            }
+          }
           break;
         }
       }
@@ -854,16 +988,64 @@
       if (dangerTimer >= GRACE_SECONDS) {
         status = "gameover";
         tone(290, 0.22, "sine", 0.08, 155);
-        showResultModal(false, 0, mode === "endless" ? "Jar Full!" : BLUEPRINTS[blueprintIdx].name, 0);
+        showResultModal(false, 0, mode === "blueprint" ? BLUEPRINTS[blueprintIdx].name : "Jar Full!", 0);
       }
     } else {
       dangerTimer = Math.max(0, dangerTimer - dt * 1.4);
     }
   }
 
+  function recordDailyStreakIfPlayed() {
+    if (mode !== "daily" || score <= 0) return;
+    const todayStr = seedToDateStr(todayUtcSeed());
+    if (!activeChallenge && activeSeed === todayUtcSeed()) {
+      if (saveData.dailyLastDate !== todayStr) {
+        const yesterday = prevUtcDateStr(todayStr);
+        saveData.dailyStreak = saveData.dailyLastDate === yesterday ? (saveData.dailyStreak || 0) + 1 : 1;
+        saveData.dailyLastDate = todayStr;
+      }
+      if (saveData.dailyBestDate !== todayStr || score > saveData.dailyBest) {
+        saveData.dailyBest = score;
+        saveData.dailyBestDate = todayStr;
+      }
+      persistSave();
+    }
+  }
+
+  function buildChallengeHash() {
+    return `#s=${activeSeed}-${Math.max(0, Math.round(score))}-${clamp(runMaxCombo, 1, 999)}`;
+  }
+
+  function buildEmojiCard() {
+    const label = mode === "daily" ? `Daily ${seedToDateStr(activeSeed)}` : "Endless Fizz";
+    const crown = activeChallenge && score > activeChallenge.targetScore ? " 👑" : "";
+    const tierIcons = [];
+    for (let t = 0; t <= Math.min(ORBS.length - 1, runPeakTier); t++) {
+      tierIcons.push(ORB_EMOJIS[t]);
+    }
+    const burstRow = shelvesPopped > 0 ? "💥".repeat(Math.min(6, shelvesPopped)) : "🫧";
+    return `SnapJar · ${label}${crown}\n${score} pts · ${runMaxCombo}x Fizz · ${burstRow}\n${tierIcons.join("")}`;
+  }
+
   function showResultModal(won, starsEarned, titleText, dropsLeft) {
-    overlayBadge.textContent = mode === "endless" ? "ENDLESS FIZZ" : `BLUEPRINT ${blueprintIdx + 1}/16`;
-    overlayTitle.textContent = won ? "Jar Cleared!" : (mode === "endless" ? "Jar Full!" : "Out of Drops!");
+    recordDailyStreakIfPlayed();
+    const isChallenge = mode === "daily" && Boolean(activeChallenge);
+    const beatTarget = isChallenge && score > activeChallenge.targetScore;
+    overlayShareFeedback.textContent = "";
+
+    if (mode === "daily") {
+      overlayBadge.textContent = isChallenge ? "FRIEND CHALLENGE" : `DAILY ${seedToDateStr(activeSeed)}`;
+    } else {
+      overlayBadge.textContent = mode === "endless" ? "ENDLESS FIZZ" : `BLUEPRINT ${blueprintIdx + 1}/16`;
+    }
+
+    if (beatTarget) {
+      overlayTitle.textContent = "YOU BEAT IT!";
+    } else if (won) {
+      overlayTitle.textContent = "Jar Cleared!";
+    } else {
+      overlayTitle.textContent = mode === "blueprint" ? "Out of Drops!" : "Jar Full!";
+    }
 
     if (won) {
       overlayStars.classList.remove("hidden");
@@ -872,24 +1054,55 @@
       overlayPrimaryBtn.textContent = blueprintIdx + 1 < BLUEPRINTS.length ? "Next Jar" : "Play Again";
       overlaySecondaryBtn.classList.remove("hidden");
       overlaySecondaryBtn.textContent = "Jars Menu";
+      overlayEmojiCard.classList.add("hidden");
+      overlayShareBtn.classList.add("hidden");
     } else {
       overlayStars.classList.add("hidden");
-      overlaySub.textContent = mode === "endless"
-        ? "So close! Use Swap Pocket, Wrench bolts, or Undo to push your cascade even higher."
-        : "No worries—try a different drop angle or pop the bolt with a Wrench charge!";
+      if (isChallenge) {
+        overlaySub.textContent = beatTarget
+          ? `You topped ${activeChallenge.targetScore} pts! Send your new score right back!`
+          : `Target was ${activeChallenge.targetScore} pts. Hit Retry to chase it on the exact same jar!`;
+      } else if (mode === "daily") {
+        overlaySub.textContent = `Today's streak: ${saveData.dailyStreak || 1} day${saveData.dailyStreak === 1 ? "" : "s"}. Share your cascade card!`;
+      } else {
+        overlaySub.textContent = mode === "endless"
+          ? "So close! Use Swap Pocket, Wrench bolts, or Undo to push your cascade even higher."
+          : "No worries—try a different drop angle or pop the bolt with a Wrench charge!";
+      }
       overlayPrimaryBtn.textContent = "Retry Instant";
       if (mode === "blueprint") {
         overlaySecondaryBtn.classList.remove("hidden");
         overlaySecondaryBtn.textContent = "Jars Menu";
+        overlayEmojiCard.classList.add("hidden");
+        overlayShareBtn.classList.add("hidden");
       } else {
         overlaySecondaryBtn.classList.add("hidden");
+        overlayEmojiCard.textContent = buildEmojiCard();
+        overlayEmojiCard.classList.remove("hidden");
+        overlayShareBtn.textContent = "Copy Challenge";
+        overlayShareBtn.classList.remove("hidden");
       }
     }
 
+    const midLabel = mode === "blueprint"
+      ? "Shelves"
+      : isChallenge
+        ? "Target"
+        : mode === "daily"
+          ? "Daily Best"
+          : "Best";
+    const midVal = mode === "blueprint"
+      ? `${shelvesPopped}/${ledges.length}`
+      : isChallenge
+        ? activeChallenge.targetScore
+        : mode === "daily"
+          ? (saveData.dailyBestDate === seedToDateStr(todayUtcSeed()) ? saveData.dailyBest : score)
+          : saveData.bestScore;
+
     overlayStats.innerHTML =
       `<div class="ostat"><span>Score</span><strong>${score}</strong></div>` +
-      `<div class="ostat"><span>${mode === "endless" ? "Best" : "Shelves"}</span><strong>${mode === "endless" ? saveData.bestScore : `${shelvesPopped}/${ledges.length}`}</strong></div>` +
-      `<div class="ostat"><span>Max Combo</span><strong>${saveData.maxCombo}x</strong></div>`;
+      `<div class="ostat"><span>${midLabel}</span><strong>${midVal}</strong></div>` +
+      `<div class="ostat"><span>Run Combo</span><strong>${runMaxCombo}x</strong></div>`;
 
     overlay.classList.remove("hidden");
     updateUiChrome();
@@ -1253,17 +1466,30 @@
 
     // --- LEFT WING HUD ---
     drawPanelCard(20, 26, 168, 128, theme);
-    ctx.fillStyle = theme.wood;
+    ctx.fillStyle = mode === "daily" ? "#047857" : theme.wood;
     ctx.font = "800 11px ui-monospace, monospace";
     ctx.textAlign = "left";
-    ctx.fillText(mode === "endless" ? "ENDLESS FIZZ" : `BLUEPRINT ${blueprintIdx + 1}/16`, 34, 48);
+    const hudModeText = mode === "endless"
+      ? "ENDLESS FIZZ"
+      : mode === "daily"
+        ? (activeChallenge ? "CHALLENGE JAR" : `DAILY ${seedToDateStr(activeSeed).slice(5)}`)
+        : `BLUEPRINT ${blueprintIdx + 1}/16`;
+    ctx.fillText(hudModeText, 34, 48);
     ctx.fillStyle = theme.woodDark;
     ctx.font = "900 28px ui-monospace, monospace";
     ctx.fillText(String(score), 34, 80);
-    ctx.fillStyle = theme.wood;
+    ctx.fillStyle = activeChallenge && score > activeChallenge.targetScore ? "#047857" : theme.wood;
     ctx.font = "700 12px system-ui, sans-serif";
-    ctx.fillText(mode === "endless" ? `Best: ${saveData.bestScore}` : `Shelves: ${shelvesPopped}/${ledges.length}`, 34, 108);
-    ctx.fillText(`Stars: ${totalStars()}★`, 34, 130);
+    const hudLine1 = mode === "blueprint"
+      ? `Shelves: ${shelvesPopped}/${ledges.length}`
+      : activeChallenge
+        ? (score > activeChallenge.targetScore ? `BEAT ${activeChallenge.targetScore}!` : `Beat ${activeChallenge.targetScore}!`)
+        : mode === "daily"
+          ? `Day Best: ${saveData.dailyBestDate === seedToDateStr(todayUtcSeed()) ? saveData.dailyBest : 0}`
+          : `Best: ${saveData.bestScore}`;
+    ctx.fillText(hudLine1, 34, 108);
+    ctx.fillStyle = theme.wood;
+    ctx.fillText(mode === "daily" && !activeChallenge ? `Streak: ${saveData.dailyStreak || 0}d` : `Stars: ${totalStars()}★`, 34, 130);
 
     // Wrench Charge Card
     drawPanelCard(20, 170, 168, 106, theme);
@@ -1693,6 +1919,9 @@
       overlayStars.classList.add("hidden");
       overlaySub.textContent = "Tap Resume or press P to jump right back into SnapJar.";
       overlayStats.innerHTML = "";
+      overlayEmojiCard.classList.add("hidden");
+      overlayShareBtn.classList.add("hidden");
+      overlayShareFeedback.textContent = "";
       overlayPrimaryBtn.textContent = "Resume";
       overlaySecondaryBtn.classList.add("hidden");
       overlay.classList.remove("hidden");
@@ -1777,11 +2006,8 @@
     else if (k === "shift") keys.shift = false;
   });
 
-  modeEndlessBtn.addEventListener("click", () => startRound("endless"));
-  modeJarsBtn.addEventListener("click", () => {
-    renderLevelsDrawer();
-    levelsDrawer.classList.remove("hidden");
-  });
+  modeEndlessBtn.addEventListener("click", () => startRound("endless", undefined, null));
+  modeDailyBtn.addEventListener("click", () => startRound("daily", undefined, null));
   openLevelsBtn.addEventListener("click", () => {
     renderLevelsDrawer();
     levelsDrawer.classList.remove("hidden");
@@ -1813,6 +2039,18 @@
     }
   });
 
+  overlayShareBtn.addEventListener("click", async () => {
+    const shareUrl = buildShareUrl("snap-jar", buildChallengeHash());
+    const text = `${buildEmojiCard()}\n${shareUrl}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      overlayShareFeedback.textContent = "Copied challenge card + link!";
+    } catch (_err) {
+      overlayEmojiCard.textContent = text;
+      overlayShareFeedback.textContent = "Select & copy the card above!";
+    }
+  });
+
   overlaySecondaryBtn.addEventListener("click", () => {
     overlay.classList.add("hidden");
     renderLevelsDrawer();
@@ -1837,6 +2075,11 @@
     window.requestAnimationFrame(frame);
   }
 
-  startRound("endless");
+  const bootChallenge = parseChallengeHash(window.location.hash);
+  if (bootChallenge) {
+    startRound("daily", undefined, bootChallenge);
+  } else {
+    startRound("endless", undefined, null);
+  }
   window.requestAnimationFrame(frame);
 })();
